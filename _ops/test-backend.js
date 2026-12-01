@@ -1512,3 +1512,61 @@ test('notify: a product listed without a price yet (RB1 Ultra) is accepted with 
   assert.equal(env.post({ action: 'notify', telephone: '0637921431', items: [{ id: RB11 + '--xxl', qty: 1, name: 'x' }] }).error, 'bad_item');
   assert.equal(env.post(order({ items: [{ id: RB1 + '--m', qty: 1, unitPrice: 1 }] })).ok, false);
 });
+
+// ---------- club KOBG (e-mail sign-up) + avis clients ----------
+test('subscribe: stores a consented e-mail once, refuses bad e-mail or missing consent', () => {
+  const env = env0();
+  assert.equal(env.post({ action: 'subscribe', email: 'Yassine@Example.ma ', consent: true, page: '/' }).ok, true);
+  assert.equal(env.post({ action: 'subscribe', email: 'yassine@example.ma', consent: true, page: '/gants' }).ok, true);
+  const rows = rowsOf(env, 'Newsletter');
+  assert.deepEqual(rows[0], ['Date', 'E-mail', 'Statut', 'Consentement', 'Page']);
+  assert.equal(rows.length, 2);                                   // second sign-up: no new line
+  assert.equal(rows[1][1], 'yassine@example.ma');
+  assert.equal(rows[1][2], 'Inscrit');
+  assert.equal(env.post({ action: 'subscribe', email: 'pas-un-email', consent: true }).field, 'email');
+  assert.equal(env.post({ action: 'subscribe', email: 'a@b.ma', consent: 'yes' }).field, 'consent');
+  assert.equal(env.post({ action: 'subscribe', email: 'a@b.ma' }).field, 'consent');
+  assert.equal(rowsOf(env, 'Newsletter').length, 2);
+});
+
+test('subscribe: honeypot stores nothing; rate limit per e-mail; no formulas', () => {
+  const env = env0();
+  assert.equal(env.post({ action: 'subscribe', email: 'bot@spam.ma', consent: true, kobg_hp: 'x' }).ok, true);
+  assert.equal(env.sheets.Newsletter, undefined);
+  for (let i = 0; i < 5; i++) assert.equal(env.post({ action: 'subscribe', email: 'rl@ex.ma', consent: true }).ok, true);
+  assert.equal(env.post({ action: 'subscribe', email: 'rl@ex.ma', consent: true }).error, 'too_many');
+  env.post({ action: 'subscribe', email: 'ok@ex.ma', consent: true, page: '=HYPERLINK("x")' });
+  assert.equal(formulas(env).length, 0);
+  assert.equal(rowsOf(env, 'Newsletter')[2][4], '=HYPERLINK("x")');   // kept as text (the mock drops the leading ')
+});
+
+test('review: stored « À modérer » with phone as text, e-mail to the team, never published', () => {
+  const env = env0({ props: { ADMIN_KEY: KEY, NOTIFY_EMAIL: 'shop@example.org' } });
+  const r = env.post({ action: 'review', nom: 'Yassine E.', ville: 'Rabat', produit: 'RS100 Professional Noir', page: '/rs100-professional-noir',
+    note: 5, texte: 'Gants reçus en 48 h, très bonne qualité.\nMerci !', telephone: '06 12 34 56 78', consent: true });
+  assert.equal(r.ok, true, JSON.stringify(r));
+  const rows = rowsOf(env, 'Avis');
+  assert.equal(rows[0][1], 'Statut');
+  assert.equal(rows[1][1], 'À modérer');
+  assert.equal(rows[1][2], 5);
+  assert.equal(rows[1][3], 'Yassine E.');
+  assert.equal(rows[1][6], 'Gants reçus en 48 h, très bonne qualité.\nMerci !');
+  assert.equal(rows[1][7], '0612345678');                        // stored as text, leading 0 kept
+  assert.equal(env.mails.length, 1);
+  assert.match(env.mails[0].subject, /avis/i);
+});
+
+test('review: fields validated, consent required, honeypot, formulas neutralised', () => {
+  const env = env0();
+  const base = { action: 'review', nom: 'Sara B.', note: 4, texte: 'Très bon produit, conforme.', consent: true };
+  assert.equal(env.post({ ...base, nom: 'S' }).field, 'nom');
+  assert.equal(env.post({ ...base, note: 6 }).field, 'note');
+  assert.equal(env.post({ ...base, note: 2.5 }).field, 'note');
+  assert.equal(env.post({ ...base, texte: 'court' }).field, 'texte');
+  assert.equal(env.post({ ...base, telephone: '12345' }).field, 'telephone');
+  assert.equal(env.post({ ...base, consent: false }).field, 'consent');
+  assert.equal(env.post({ ...base, kobg_hp: 'bot' }).ok, true);
+  assert.equal(env.sheets.Avis, undefined);
+  assert.equal(env.post({ ...base, texte: '=IMPORTXML("http://x","//a") super gants' }).ok, true);
+  assert.equal(formulas(env).length, 0);
+});

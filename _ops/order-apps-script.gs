@@ -29,7 +29,7 @@
      per spin, account, e-mail and phone number; the won discount is checked again at checkout. */
 
 // ===================== CONFIG =====================
-const VERSION = '2026-11-17.1';
+const VERSION = '2026-12-01.1';
 const SITE_URL = 'https://knockoutboxinggear.com/';             // where the shop is published (custom domain, served at the root)
 const CATALOG_URL = SITE_URL + 'assets/search-index.js';         // source of truth for prices and sizes
 // same file read from the GitHub repo when the site can't be reached from Google's servers ('' = no backup)
@@ -88,6 +88,8 @@ function doPost(e) {
   try {
     if (b.action == null) return order_(b);
     if (b.action === 'lead' || b.action === 'notify') return lead_(b);
+    if (b.action === 'subscribe') return subscribe_(b);
+    if (b.action === 'review') return review_(b);
     return ACCOUNT_ACTIONS.indexOf(String(b.action)) >= 0 ? account_(b) : admin_(b, ctx);
   } catch (err) {
     console.error(err && err.stack || err);
@@ -1233,6 +1235,97 @@ function writeGestion_(g, r) {
   g.sh.getRange(r.row, g.cols.hist).setValue(JSON.stringify(hist));
 }
 
+// ---------- club KOBG (e-mail sign-up) + avis clients, from the site footer / product pages ----------
+// action 'subscribe': { email, consent: true, page } -> onglet « Newsletter », one line per e-mail (a second
+//   sign-up with the same address changes nothing and answers the same, so nobody can test who is subscribed).
+//   Unsubscribe: the person writes to info@ (promised in the form's consent text); the team sets Statut to
+//   « Désinscrit » (or deletes the line). Export: Fichier › Télécharger › CSV, only lines whose Statut is « Inscrit ».
+// action 'review': { nom, ville, produit, page, note 1-5, texte, telephone?, consent: true } -> onglet « Avis »
+//   with Statut « À modérer ». NOTHING is published automatically: the team reads it, checks the order (phone),
+//   and copies the approved ones by hand into assets/reviews.js (source 'site').
+const SHEET_NEWS = 'Newsletter';
+const NEWS_HEAD = ['Date', 'E-mail', 'Statut', 'Consentement', 'Page'];
+const SHEET_REVIEWS = 'Avis';
+const REVIEW_HEAD = ['Date', 'Statut', 'Note (1-5)', 'Nom', 'Ville', 'Produit', 'Avis', 'Téléphone (vérification, jamais publié)', 'Page', 'Accord de publication'];
+const NEWS_CONSENT = 'Accepte de recevoir par e-mail les nouveautés, arrivages et conseils (loi 09-08)';
+const REVIEW_CONSENT = 'Accepte la publication du prénom, de la ville et de l’avis après vérification';
+const TRUST_LIMITS = { perKey: 5, perKeySec: 3600, global: 120, globalSec: 600, reviewMin: 10, reviewMax: 1000 };
+
+function tabSheet_(ss, name, head) {
+  let sh = ss.getSheetByName(name);
+  if (!sh) sh = ss.insertSheet(name);
+  if (sh.getLastRow() === 0) {
+    sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+// rate limit shared by both actions: per key (e-mail / phone / name) and overall
+function trustRate_(cache, key) {
+  const k = 'rl:t:' + key, n = Number(cache.get(k) || 0), all = Number(cache.get('rl:tall') || 0);
+  if (n >= TRUST_LIMITS.perKey) return 'too_many';
+  if (all >= TRUST_LIMITS.global) return 'busy';
+  cache.put(k, String(n + 1), TRUST_LIMITS.perKeySec);
+  cache.put('rl:tall', String(all + 1), TRUST_LIMITS.globalSec);
+  return '';
+}
+function subscribe_(b) {
+  if (clean_(b.kobg_hp, 10)) return ok_({ saved: true });       // bot filled the hidden field: answer as usual, store nothing
+  const email = email_(b.email);
+  if (!email) return fail_('bad_field', { field: 'email' });
+  if (b.consent !== true) return fail_('bad_field', { field: 'consent' });
+  const page = clean_(b.page, 120);
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return fail_('busy');
+  try {
+    const limited = trustRate_(CacheService.getScriptCache(), 'n:' + email);
+    if (limited) return fail_(limited);
+    const sh = tabSheet_(book_(), SHEET_NEWS, NEWS_HEAD);
+    const n = sh.getLastRow() - 1;
+    const known = n > 0 && sh.getRange(2, 2, n, 1).getValues().some((r) => String(r[0]).trim().toLowerCase() === email);
+    if (!known) sh.appendRow([new Date(), cell_(email), 'Inscrit', NEWS_CONSENT, cell_(page)]);
+  } finally {
+    lock.releaseLock();
+  }
+  return ok_({ saved: true });
+}
+function review_(b) {
+  if (clean_(b.kobg_hp, 10)) return ok_({ saved: true });
+  const nom = clean_(b.nom, 60), ville = clean_(b.ville, 60), produit = clean_(b.produit, 120), page = clean_(b.page, 120);
+  const texte = clean_(b.texte, TRUST_LIMITS.reviewMax, true);
+  const note = Number(b.note);
+  const telRaw = clean_(b.telephone, 20);
+  const tel = telRaw ? phone_(telRaw) : '';
+  if (nom.length < 2) return fail_('bad_field', { field: 'nom' });
+  if (!(Number.isInteger(note) && note >= 1 && note <= 5)) return fail_('bad_field', { field: 'note' });
+  if (texte.length < TRUST_LIMITS.reviewMin) return fail_('bad_field', { field: 'texte' });
+  if (telRaw && !tel) return fail_('bad_field', { field: 'telephone' });
+  if (b.consent !== true) return fail_('bad_field', { field: 'consent' });
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return fail_('busy');
+  try {
+    const limited = trustRate_(CacheService.getScriptCache(), 'r:' + (tel || nom.toLowerCase()));
+    if (limited) return fail_(limited);
+    const sh = tabSheet_(book_(), SHEET_REVIEWS, REVIEW_HEAD);
+    sh.appendRow([new Date(), 'À modérer', note, cell_(nom), cell_(ville), cell_(produit), cell_(texte, true), tel ? "'" + tel : '', cell_(page), REVIEW_CONSENT]);
+  } finally {
+    lock.releaseLock();
+  }
+  const to = PropertiesService.getScriptProperties().getProperty('NOTIFY_EMAIL') || NOTIFY_EMAIL;
+  if (to) {
+    try {
+      MailApp.sendEmail({
+        to: to, name: 'Site Knockout Boxing Gear',
+        subject: 'Nouvel avis à modérer · ' + note + '/5 · ' + nom.replace(/[\r\n]/g, ' '),
+        body: ['Nouvel avis reçu sur le site (non publié).', '', 'Note : ' + note + '/5', 'Nom : ' + nom, 'Ville : ' + ville,
+          'Produit : ' + produit, 'Téléphone : ' + (tel || '—'), '', texte, '',
+          'À vérifier dans l’onglet « ' + SHEET_REVIEWS + ' » du Google Sheet des commandes. Pour le publier : le recopier dans assets/reviews.js.'].join('\n'),
+      });
+    } catch (e) { console.warn('review e-mail not sent: ' + e); }
+  }
+  return ok_({ saved: true });
+}
+
 // ---------- e-mail ----------
 function notify_(id, f, lines, t, warn) {
   const to = PropertiesService.getScriptProperties().getProperty('NOTIFY_EMAIL') || NOTIFY_EMAIL;
@@ -1841,6 +1934,8 @@ function setup() {
   pointsSheet_(ss);
   wheelSheet_(ss);
   leadsSheet_(ss);
+  tabSheet_(ss, SHEET_NEWS, NEWS_HEAD);
+  tabSheet_(ss, SHEET_REVIEWS, REVIEW_HEAD);
   const props = PropertiesService.getScriptProperties();
   const key = props.getProperty('ADMIN_KEY') || '';
   console.log('Onglets « ' + SHEET_ORDERS + ' », « ' + SHEET_ADMIN + ' », « ' + SHEET_CLIENTS + ' », « ' + SHEET_POINTS + ' », « ' + SHEET_WHEEL + ' » et « ' + SHEET_LEADS + ' » prêts.');

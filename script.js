@@ -2662,27 +2662,89 @@ document.addEventListener('click', (e) => {
 })();
 
 // ============ customer reviews (home + product pages) ============
-// Real customer messages only, listed in assets/reviews.js (see the rule at the top of that file). The list is fetched
-// once the page has loaded; while it is empty nothing is added to the page. No star rating and no rating markup:
-// social comments carry none, so none is claimed.
+// Real customer reviews only, listed in assets/reviews.js (see the rule at the top of that file). The list is fetched
+// once the page has loaded; while it is empty no « Avis clients » section is added. Stars are shown only for a review
+// whose source gave a rating (Google, or a review left on the site); on a product page, those rated reviews of the
+// same model are added to the page's Product structured data (aggregateRating + review). Nothing is ever claimed
+// without a real review in the file.
+// « Laisser un avis » (product pages + home): a short form sent to the shop's Apps Script (action 'review'), stored in
+// the « Avis » tab with Statut « À modérer »: never published automatically.
+const kobgTrustPost = async (payload) => {
+  const url = String(('KOBG_ORDER_ENDPOINT' in window ? window.KOBG_ORDER_ENDPOINT : ORDER_ENDPOINT) || '').trim();
+  if (!url || ORDER_ENDPOINT_FORMAT !== 'json') return { ok: false, error: 'unavailable' };
+  const ctrl = 'AbortController' in window ? new AbortController() : null;
+  const timer = setTimeout(() => ctrl?.abort(), 20000);
+  try {
+    const res = await fetch(url, { method: 'POST', body: JSON.stringify(payload), signal: ctrl?.signal, redirect: 'follow', credentials: 'omit',
+      headers: { Accept: 'application/json', 'Content-Type': 'text/plain;charset=utf-8' } });
+    if (!res.ok) return { ok: false, error: 'http' };
+    let out = null;
+    try { out = await res.json(); } catch (err) { out = null; }
+    if (out && out.ok === true) return { ok: true };
+    return { ok: false, error: String((out && out.error) || 'http'), field: out && out.field };
+  } catch (err) {
+    return { ok: false, error: err && err.name === 'AbortError' ? 'timeout' : 'network' };
+  } finally { clearTimeout(timer); }
+};
+const KOBG_TRUST_ERRORS = {
+  timeout: 'Le serveur ne répond pas. Vérifiez votre connexion puis réessayez.',
+  network: 'Envoi impossible : vérifiez votre connexion internet puis réessayez.',
+  too_many: 'Vous avez déjà envoyé plusieurs demandes : réessayez dans une heure.',
+  busy: 'Service très sollicité : réessayez dans une minute.',
+  bad_field: 'Merci de vérifier le champ indiqué.',
+  other: 'Envoi indisponible pour le moment. Réessayez plus tard ou écrivez-nous à info@knockoutboxinggear.com.',
+};
+const kobgTrustErr = (e) => KOBG_TRUST_ERRORS[e] || KOBG_TRUST_ERRORS.other;
+const kobgEsc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
 (() => {
   const home = document.getElementById('faq');
   const pp = document.querySelector('[data-product]');
   const anchor = pp ? document.querySelector('.pp-faq') : (document.getElementById('best-sellers') && home);
   if (!anchor) return;
-  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const SOURCES = { instagram: 'Instagram', facebook: 'Facebook', whatsapp: 'WhatsApp', tiktok: 'TikTok' };
+  const esc = kobgEsc;
+  const SOURCES = { instagram: 'Instagram', facebook: 'Facebook', whatsapp: 'WhatsApp', tiktok: 'TikTok', google: 'Google', site: 'Avis du site' };
   const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
   const IMG_RE = /^assets\/reviews\/[\w.-]+\.(?:jpe?g|png|webp|avif)$/i;
-  const when = (d) => { const m = /^(\d{4})-(\d{2})$/.exec(d || ''); return m && MONTHS[+m[2] - 1] ? `${MONTHS[+m[2] - 1]} ${m[1]}` : ''; };
+  const URL_RE = /^https:\/\/[^\s"'<>]+$/i;
+  const when = (d) => { const m = /^(\d{4})-(\d{2})(?:-\d{2})?$/.exec(d || ''); return m && MONTHS[+m[2] - 1] ? `${MONTHS[+m[2] - 1]} ${m[1]}` : ''; };
+  const rating = (r) => (Number.isInteger(r.rating) && r.rating >= 1 && r.rating <= 5 ? r.rating : 0);
+  const slug = location.pathname.split('/').pop().replace(/\.html$/, '');
+  const mineOf = (r) => !!(pp && typeof r.product === 'string' && r.product && slug.indexOf(r.product) === 0);
+  const stars = (n) => `<span class="review-stars" role="img" aria-label="${n} sur 5">${[1, 2, 3, 4, 5].map((k) => `<span${k > n ? ' class="is-off"' : ''} aria-hidden="true">★</span>`).join('')}</span>`;
+  // structured data: only rated reviews of this very model, only on its product page
+  const addRatingLd = (all) => {
+    if (!pp) return;
+    const rated = all.filter((r) => mineOf(r) && rating(r));
+    if (!rated.length) return;
+    for (const el of document.querySelectorAll('script[type="application/ld+json"]')) {
+      let data;
+      try { data = JSON.parse(el.textContent); } catch (err) { continue; }
+      const nodes = Array.isArray(data['@graph']) ? data['@graph'] : [data];
+      // product pages describe the model as a ProductGroup (colours = hasVariant): the model's reviews go there
+      const prod = nodes.find((n) => n && n['@type'] === 'ProductGroup') || nodes.find((n) => n && n['@type'] === 'Product' && /#product$/.test(String(n['@id'] || '')));
+      if (!prod) continue;
+      const sum = rated.reduce((n, r) => n + rating(r), 0);
+      prod.aggregateRating = { '@type': 'AggregateRating', ratingValue: Math.round((sum / rated.length) * 10) / 10, reviewCount: rated.length, bestRating: 5, worstRating: 1 };
+      prod.review = rated.slice(0, 10).map((r) => {
+        const o = { '@type': 'Review', author: { '@type': 'Person', name: r.name.trim().slice(0, 60) },
+          reviewRating: { '@type': 'Rating', ratingValue: rating(r), bestRating: 5, worstRating: 1 } };
+        if (typeof r.text === 'string' && r.text.trim()) o.reviewBody = r.text.trim().slice(0, 600);
+        if (/^\d{4}-\d{2}(?:-\d{2})?$/.test(r.date || '')) o.datePublished = r.date;
+        return o;
+      });
+      el.textContent = JSON.stringify(data);
+      return;
+    }
+  };
   const show = () => {
     const all = (Array.isArray(window.KOBG_REVIEWS) ? window.KOBG_REVIEWS : []).filter((r) => r && typeof r === 'object'
       && typeof r.name === 'string' && r.name.trim() && Object.prototype.hasOwnProperty.call(SOURCES, r.source)
       && ((typeof r.text === 'string' && r.text.trim()) || IMG_RE.test(r.img || '')));
+    leaveForm();
     if (!all.length) return;
-    const slug = location.pathname.split('/').pop().replace(/\.html$/, '');
-    const mine = (r) => (pp && typeof r.product === 'string' && r.product && slug.indexOf(r.product) === 0 ? 0 : 1);
-    const list = all.map((r, i) => [mine(r), i, r]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, pp ? 6 : 9).map((x) => x[2]);
+    addRatingLd(all);
+    const list = all.map((r, i) => [mineOf(r) ? 0 : 1, i, r]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, pp ? 6 : 9).map((x) => x[2]);
     const sec = document.createElement('section');
     sec.className = 'reviews';
     sec.id = 'avis';
@@ -2691,31 +2753,129 @@ document.addEventListener('click', (e) => {
     <div class="reviews-head">
       <p class="promo-tag"><span class="promo-dot" aria-hidden="true"></span>Avis clients</p>
       <h2 class="reviews-h" id="reviewsTitle">Ils l’ont reçu, ils en parlent</h2>
-      <p class="reviews-sub">Des messages de nos clients au Maroc, reçus sur Instagram, Facebook et WhatsApp, repris tels quels.</p>
+      <p class="reviews-sub">Les avis de nos clients au Maroc, repris tels quels, avec leur source.</p>
     </div>
     <ul class="reviews-list">${list.map((r) => {
       const img = IMG_RE.test(r.img || '') ? r.img : '';
       const txt = typeof r.text === 'string' ? r.text.trim().slice(0, 600) : '';
-      const meta = [r.city, when(r.date)].filter((v) => typeof v === 'string' && v.trim()).map(esc).join(' · ');
+      const meta = [r.city, r.product && typeof r.productName === 'string' ? r.productName : '', when(r.date)].filter((v) => typeof v === 'string' && v.trim()).map(esc).join(' · ');
+      const src = URL_RE.test(r.url || '') ? `<a class="review-src" href="${esc(r.url)}" target="_blank" rel="noopener nofollow">${SOURCES[r.source]}</a>` : `<span class="review-src">${SOURCES[r.source]}</span>`;
       return `
       <li class="review">
         <figure class="review-fig">
+          ${rating(r) ? stars(rating(r)) : ''}
           ${img ? `<a class="review-shot" href="${esc(img)}" target="_blank" rel="noopener"><img src="${esc(img)}" alt="Capture du message de ${esc(r.name.trim())} sur ${SOURCES[r.source]}" loading="lazy" decoding="async"></a>` : ''}
           ${txt ? `<blockquote class="review-txt">${esc(txt)}</blockquote>` : ''}
-          <figcaption class="review-by"><strong>${esc(r.name.trim().slice(0, 60))}</strong>${meta ? `<span>${meta}</span>` : ''}<span class="review-src">${SOURCES[r.source]}</span></figcaption>
+          <figcaption class="review-by"><strong>${esc(r.name.trim().slice(0, 60))}</strong>${meta ? `<span>${meta}</span>` : ''}${src}</figcaption>
         </figure>
       </li>`;
     }).join('')}
     </ul>`;
-    anchor.parentNode.insertBefore(sec, anchor);
+    const leave = document.getElementById('laisser-un-avis');
+    anchor.parentNode.insertBefore(sec, leave || anchor);
+  };
+  // « Laisser un avis »: collapsed by default, one line on the page
+  const leaveForm = () => {
+    if (document.getElementById('laisser-un-avis')) return;
+    const title = pp ? (document.getElementById('ppTitle')?.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    const prodName = pp ? [document.getElementById('ppAdd')?.dataset.name || title, document.getElementById('ppAdd')?.dataset.variant || ''].filter(Boolean).join(' ') : '';
+    const wrap = document.createElement('section');
+    wrap.className = 'rv-leave';
+    wrap.id = 'laisser-un-avis';
+    wrap.setAttribute('aria-label', 'Laisser un avis');
+    wrap.innerHTML = `
+    <details class="rv-box">
+      <summary class="rv-sum"><span class="rv-sum-txt">Vous avez reçu votre commande&nbsp;?<small>Donnez votre avis : il est lu par notre équipe avant d’être publié.</small></span><span class="rv-sum-btn">Laisser un avis</span></summary>
+      <form class="rv-form" id="rvForm" novalidate>
+        <fieldset class="rv-rate cod-field--full" id="rvRate">
+          <legend>Votre note</legend>
+          <div class="rv-rate-opts">${[1, 2, 3, 4, 5].map((n) => `<label><input type="radio" name="note" value="${n}" aria-label="${n} sur 5"><span aria-hidden="true">${n}★</span></label>`).join('')}</div>
+        </fieldset>
+        <div class="cod-field"><label for="rvNom">Prénom et initiale</label><input id="rvNom" name="nom" type="text" maxlength="60" autocomplete="given-name" placeholder="Ex. Yassine E." required></div>
+        <div class="cod-field"><label for="rvVille">Ville</label><input id="rvVille" name="ville" type="text" maxlength="60" autocomplete="address-level2" placeholder="Ex. Casablanca"></div>
+        ${pp ? `<input type="hidden" name="produit" value="${esc(prodName)}">` : `<div class="cod-field cod-field--full"><label for="rvProduit">Produit acheté</label><input id="rvProduit" name="produit" type="text" maxlength="120" placeholder="Ex. RS100 Professional Noir 16 oz"></div>`}
+        <div class="cod-field cod-field--full"><label for="rvTexte">Votre avis</label><textarea id="rvTexte" name="texte" rows="4" minlength="10" maxlength="1000" required placeholder="Qualité, taille, livraison…"></textarea></div>
+        <div class="cod-field cod-field--full"><label for="rvTel">Téléphone de la commande (facultatif)</label><input id="rvTel" name="telephone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="06 12 34 56 78"><p class="cod-hint">Seulement pour vérifier votre achat. Jamais publié.</p></div>
+        <div class="cod-hp" aria-hidden="true"><label for="rvHp">Laissez ce champ vide</label><input id="rvHp" name="kobg_hp" type="text" tabindex="-1" autocomplete="off"></div>
+        <label class="rv-consent cod-field--full"><input type="checkbox" name="consent" required><span>J’accepte que mon prénom, ma ville et mon avis soient publiés sur ce site après vérification. Données traitées conformément à la loi 09-08 (<a href="confidentialite">confidentialité</a>).</span></label>
+        <p class="rv-msg cod-field--full" id="rvMsg" role="status" hidden></p>
+        <button type="submit" class="cod-submit cod-field--full"><span class="cod-submit-txt">Envoyer mon avis</span><span class="cod-spin" aria-hidden="true"></span></button>
+      </form>
+    </details>`;
+    anchor.parentNode.insertBefore(wrap, anchor);
+    const form = wrap.querySelector('form');
+    const msg = wrap.querySelector('#rvMsg');
+    const say = (t, ok) => { msg.textContent = t; msg.className = 'rv-msg cod-field--full ' + (ok ? 'is-ok' : 'is-err'); msg.hidden = false; };
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const note = Number(fd.get('note'));
+      const nom = String(fd.get('nom') || '').trim(), texte = String(fd.get('texte') || '').trim(), tel = String(fd.get('telephone') || '').trim();
+      if (!(note >= 1 && note <= 5)) { say('Choisissez une note de 1 à 5.'); form.querySelector('input[name="note"]').focus(); return; }
+      if (nom.length < 2) { say('Indiquez votre prénom.'); form.nom.focus(); return; }
+      if (texte.length < 10) { say('Votre avis est trop court (10 caractères minimum).'); form.texte.focus(); return; }
+      if (tel && !/^(?:(?:\+|00)?212|0)[67]\d{8}$/.test(tel.replace(/[\s.\-()/]/g, ''))) { say('Numéro de téléphone invalide (06 ou 07), ou laissez le champ vide.'); form.telephone.focus(); return; }
+      if (!form.consent.checked) { say('Cochez la case d’accord pour envoyer votre avis.'); form.consent.focus(); return; }
+      const btn = form.querySelector('button[type="submit"]');
+      btn.disabled = true; btn.classList.add('is-loading');
+      const r = await kobgTrustPost({ action: 'review', note, nom, ville: String(fd.get('ville') || '').trim(), produit: String(fd.get('produit') || '').trim(),
+        texte, telephone: tel, consent: true, page: location.pathname, kobg_hp: String(fd.get('kobg_hp') || '') });
+      btn.disabled = false; btn.classList.remove('is-loading');
+      if (r.ok) { form.reset(); say('Merci ! Votre avis a bien été envoyé. Il sera publié après vérification par notre équipe.', true); }
+      else say(r.error === 'bad_field' && r.field === 'telephone' ? 'Numéro de téléphone invalide (06 ou 07).' : kobgTrustErr(r.error));
+    });
   };
   const load = () => {
     const s = document.createElement('script');
     s.src = 'assets/reviews.js';
     s.async = true;
     s.onload = show;
+    s.onerror = leaveForm;
     document.head.appendChild(s);
   };
   if (document.readyState === 'complete') load(); else window.addEventListener('load', load, { once: true });
 })();
 
+// ============ « Rejoins le club KOBG » (e-mail sign-up, footer of every page) ============
+// Sent to the shop's Apps Script (action 'subscribe'): onglet « Newsletter » of the orders Google Sheet. Explicit opt-in
+// (unticked box), no discount promised; unsubscribe by writing to info@ (the team marks the line « Désinscrit »).
+(() => {
+  const grid = document.querySelector('.site-footer .footer-grid');
+  if (!grid || grid.querySelector('.footer-tile--club')) return;
+  const bottom = grid.querySelector('.footer-tile--bottom');
+  const tile = document.createElement('section');
+  tile.className = 'footer-tile footer-tile--club';
+  tile.setAttribute('aria-labelledby', 'clubTitle');
+  tile.innerHTML = `
+    <div class="club-txt">
+      <h2 class="club-h" id="clubTitle">Rejoins le club KOBG</h2>
+      <p class="club-sub">Nouveautés Rival, arrivages et retours en stock, conseils d’entraînement et d’entretien. Un e-mail de temps en temps, rien de plus.</p>
+    </div>
+    <form class="club-form" id="clubForm" novalidate>
+      <div class="club-row">
+        <label class="sr-only" for="clubEmail">Votre adresse e-mail</label>
+        <input id="clubEmail" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="Votre e-mail" required>
+        <button type="submit" class="club-btn">Je m’inscris</button>
+      </div>
+      <div class="cod-hp" aria-hidden="true"><label for="clubHp">Laissez ce champ vide</label><input id="clubHp" name="kobg_hp" type="text" tabindex="-1" autocomplete="off"></div>
+      <label class="club-consent"><input type="checkbox" name="consent" required><span>J’accepte de recevoir par e-mail les nouveautés et conseils de Knockout Boxing Gear. Désinscription à tout moment en écrivant à info@knockoutboxinggear.com. Données traitées conformément à la loi 09-08 relative à la protection des personnes physiques (CNDP)&nbsp;: <a href="confidentialite">confidentialité</a>.</span></label>
+      <p class="club-msg" id="clubMsg" role="status" hidden></p>
+    </form>`;
+  grid.insertBefore(tile, bottom || null);
+  const form = tile.querySelector('form');
+  const msg = tile.querySelector('#clubMsg');
+  const say = (t, ok) => { msg.textContent = t; msg.className = 'club-msg ' + (ok ? 'is-ok' : 'is-err'); msg.hidden = false; };
+  const EMAIL = /^[^\s@<>()[\]\\,;:"']{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = form.email.value.trim();
+    if (!EMAIL.test(email)) { say('Adresse e-mail invalide.'); form.email.focus(); return; }
+    if (!form.consent.checked) { say('Cochez la case d’accord pour vous inscrire.'); form.consent.focus(); return; }
+    const btn = form.querySelector('button');
+    btn.disabled = true;
+    const r = await kobgTrustPost({ action: 'subscribe', email, consent: true, page: location.pathname, kobg_hp: form.kobg_hp.value });
+    btn.disabled = false;
+    if (r.ok) { form.reset(); say('Bienvenue dans le club KOBG ! Vous recevrez nos prochaines nouveautés par e-mail.', true); }
+    else say(r.error === 'bad_field' && r.field === 'email' ? 'Adresse e-mail invalide.' : kobgTrustErr(r.error));
+  });
+})();

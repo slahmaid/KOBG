@@ -5256,3 +5256,134 @@ form.cod .cod-field select:disabled,
 @media (max-width: 860px) and (orientation: portrait) and (max-height: 800px) {
   .pp-buy-now-sub { display: none; }
 }
+
+/* ============ trust block « Distributeur officiel Rival au Maroc » (home, /gants, product pages near the order form) ============ */
+.kt-wrap { padding: 0 var(--g) var(--g); }
+.kt-wrap--shop { padding: 0 0 var(--g); }
+.kt {
+  display: grid; gap: 14px;
+  padding: clamp(14px, 1.6vw, 24px);
+  border-radius: var(--r);
+  background: #141414; color: var(--white);
+}
+.kt-head { display: flex; align-items: center; gap: 12px; }
+.kt-badge {
+  display: grid; place-items: center; flex: none;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--accent); color: var(--white);
+}
+.kt-badge svg { width: 22px; height: 22px; }
+.kt-h {
+  font-size: clamp(15px, 1.3vw, 20px); font-weight: 900; font-variation-settings: "wdth" 78;
+  text-transform: uppercase; letter-spacing: .02em; line-height: 1.05;
+}
+.kt-sub { margin-top: 4px; font-size: 13px; font-weight: 600; font-variation-settings: "wdth" 88; line-height: 1.35; color: rgba(255,255,255,.66); }
+.kt-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 14px; margin: 0; padding: 0; list-style: none; }
+.kt-list li { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.kt-ico {
+  display: grid; place-items: center; flex: none;
+  width: 34px; height: 34px; border-radius: 50%;
+  background: rgba(255,255,255,.1);
+}
+.kt-ico svg { width: 18px; height: 18px; }
+.kt-list strong { display: block; font-size: 13px; font-weight: 800; line-height: 1.15; }
+.kt-list small, .kt-list a { display: block; margin-top: 1px; font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,.66); }
+.kt-list a { text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgba(255,255,255,.35); }
+.kt-list a:hover { color: var(--white); text-decoration-color: var(--accent); }
+.kt :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+/* product page: compact 2 x 2 inside the buy column; on phones (the buy box is re-ordered there) it sits right
+   after « Ajouter au panier » / the alternatives and before the order form */
+@media (max-width: 860px) and (orientation: portrait) { .pp-buy > .kt { order: 7; } }
+.kt--pp { gap: 12px; padding: 14px; border-radius: calc(var(--r) * .6); }
+.kt--pp .kt-badge { width: 32px; height: 32px; }
+.kt--pp .kt-badge svg { width: 18px; height: 18px; }
+.kt--pp .kt-h { font-size: 14px; }
+.kt--pp .kt-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+.kt--pp .kt-ico { width: 30px; height: 30px; }
+.kt--pp .kt-ico svg { width: 16px; height: 16px; }
+.kt--pp .kt-list strong { font-size: 12.5px; }
+.kt--home, .kt--shop { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: center; gap: 18px 28px; }
+@media (max-width: 999px) {
+  .kt--home, .kt--shop { grid-template-columns: minmax(0, 1fr); }
+  .kt--home .kt-list, .kt--shop .kt-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 380px) {
+  .kt-list, .kt--pp .kt-list, .kt--home .kt-list, .kt--shop .kt-list { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ============ customer reviews: stars (only when the source gave a rating), source link, « Laisser un avis » ============ */
+.review-stars { display: inline-flex; gap: 2px; color: var(--accent); font-size: 16px; letter-spacing: 1px; line-height: 1; }
+.review-stars .is-off { color: #bdbdbd; }
+a.review-src:hover { background: var(--accent); }
+.rv-leave { padding: 0 var(--g) calc(var(--g) * 2); }
+.reviews + .rv-leave { margin-top: calc(var(--g) * -1); }
+.rv-box { border-radius: var(--r); background: var(--panel); }
+.rv-sum {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 16px clamp(16px, 1.8vw, 24px);
+  list-style: none; cursor: pointer;
+  font-size: 14px; font-weight: 800; font-variation-settings: "wdth" 86;
+}
+.rv-sum::-webkit-details-marker { display: none; }
+.rv-sum-txt small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 600; color: #555; }
+.rv-sum-btn {
+  flex: none; padding: .7em 1.2em; border-radius: 99px; background: var(--black); color: var(--white);
+  font-size: 12.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em;
+}
+.rv-box[open] .rv-sum-btn { background: var(--white); color: var(--black); }
+.rv-sum:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: var(--r); }
+.rv-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; padding: 0 clamp(16px, 1.8vw, 24px) clamp(16px, 1.8vw, 24px); }
+.rv-form .cod-field { display: grid; gap: 6px; align-content: start; }
+.rv-form .cod-field--full { grid-column: 1 / -1; }
+.rv-form .cod-field input, .rv-form .cod-field textarea { background: var(--white); }
+.rv-rate { display: flex; gap: 6px; border: 0; padding: 0; margin: 0; }
+.rv-rate legend { margin-bottom: 6px; font-size: 12px; font-weight: 800; font-variation-settings: "wdth" 84; text-transform: uppercase; letter-spacing: .05em; color: #555; }
+.rv-rate-opts { display: flex; gap: 6px; }
+.rv-rate label { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--white); cursor: pointer; font-size: 15px; font-weight: 800; }
+.rv-rate input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.rv-rate label:has(input:checked) { background: var(--black); color: var(--white); }
+.rv-rate label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rv-consent, .club-consent { display: flex; align-items: flex-start; gap: 10px; font-size: 12.5px; font-weight: 600; line-height: 1.45; color: #444; }
+.rv-consent input, .club-consent input { flex: none; width: 18px; height: 18px; margin-top: 1px; accent-color: var(--accent); }
+.rv-consent a, .club-consent a { text-decoration: underline; text-underline-offset: 2px; }
+.rv-form .cod-submit { height: 52px; font-size: 14px; }
+.rv-msg, .club-msg { font-size: 13px; font-weight: 700; line-height: 1.4; }
+.rv-msg[hidden], .club-msg[hidden] { display: none; }
+.rv-msg.is-ok, .club-msg.is-ok { color: #1c6b3a; }
+.rv-msg.is-err, .club-msg.is-err { color: var(--accent); }
+@media (max-width: 599px) {
+  .rv-form { grid-template-columns: minmax(0, 1fr); }
+  .rv-sum { flex-wrap: wrap; }
+}
+
+/* ============ footer: « Rejoins le club KOBG » (e-mail sign-up, built by script.js in every page's footer) ============ */
+.footer-tile--club {
+  grid-column: 1 / -1;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: center; gap: 14px 28px;
+  background: #141414; color: var(--white);
+}
+.club-h { font-size: clamp(18px, 1.8vw, 26px); font-weight: 900; font-variation-settings: "wdth" 76; text-transform: uppercase; line-height: 1; }
+.club-sub { margin-top: 6px; font-size: 13px; font-weight: 600; font-variation-settings: "wdth" 88; line-height: 1.4; color: rgba(255,255,255,.66); }
+.club-form { display: grid; gap: 10px; }
+.club-row { display: flex; gap: 8px; }
+.club-row input {
+  flex: 1 1 auto; min-width: 0; height: 48px; padding: 0 16px;
+  border: 2px solid transparent; border-radius: 99px; background: var(--white); color: var(--black);
+  font: inherit; font-size: 16px; font-weight: 600;
+}
+.club-row input:focus-visible { outline: none; border-color: var(--accent); }
+.club-btn {
+  flex: none; height: 48px; padding: 0 1.3em; border-radius: 99px;
+  background: var(--accent); color: var(--white);
+  font-size: 13.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em;
+  transition: background .2s, color .2s;
+}
+.club-btn:hover:not(:disabled) { background: var(--white); color: var(--black); }
+.club-btn:disabled { opacity: .7; cursor: progress; }
+.club-consent { color: rgba(255,255,255,.7); font-size: 11.5px; }
+.site-footer .club-consent a { text-decoration: underline; }
+.club-msg.is-ok { color: #7fd6a0; }
+.club-msg.is-err { color: #ff8a90; }
+@media (max-width: 999px) { .footer-tile--club { grid-template-columns: minmax(0, 1fr); } }
+@media (hover: none) { .club-btn:hover:not(:disabled) { background: var(--accent); color: var(--white); } }
+@media (max-width: 380px) { .club-row { flex-direction: column; } .club-btn { width: 100%; } }
