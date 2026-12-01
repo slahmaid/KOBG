@@ -226,3 +226,14 @@ GitHub Pages serves `cgv.html` for `/cgv`, so every link, the sitemap, canonical
 - **New page or product:** link it as `name` (no `.html`), add `https://knockoutboxinggear.com/name` to `sitemap.xml` and to its canonical/og:url.
 - `_ops/dev-server.js` serves `/name` from `name.html` like GitHub Pages.
 
+
+## Espacement (styles.css, `:root`)
+
+Tout l'espacement entre blocs passe par quelques variables ; ne pas remettre de valeurs en dur ni de marges négatives entre sections.
+
+- `--space-gutter` (= `--g`) : marge latérale de la page et espace avant le pied de page.
+- `--space-block` (= `--g`) : entre deux blocs d'une même section (titre de section → cartes, carte → carte).
+- `--space-section` (= 2 × `--g`) : entre deux sections. Environ 15 px sur mobile, 24 px sur desktop.
+- `--pad-card`, `--pad-head` et `--pad-inner` : padding intérieur des cartes de contenu, des en-têtes de section et des cartes imbriquées.
+
+`--g` est redéfini dans le `:root` mobile, et les trois variables `--space-*` y sont redéclarées pour qu'elles suivent.
