@@ -5380,7 +5380,7 @@ a.review-src:hover { background: var(--accent); }
 }
 .club-btn:hover:not(:disabled) { background: var(--white); color: var(--black); }
 .club-btn:disabled { opacity: .7; cursor: progress; }
-.club-consent { color: rgba(255,255,255,.7); font-size: 11.5px; }
+.club-consent { color: rgba(255,255,255,.7); font-size: 12px; }
 .site-footer .club-consent a { text-decoration: underline; }
 .club-msg.is-ok { color: #7fd6a0; }
 .club-msg.is-err { color: #ff8a90; }
