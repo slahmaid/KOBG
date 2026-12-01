@@ -40,12 +40,6 @@ const FREE_SHIPPING_FROM = 2000;
 // Display only: the Apps Script (LOYALTY there) credits, checks and deducts the points. Keep both equal.
 const LOYALTY = { step: 1500, reward: 50 };
 
-// Black Friday 2026 ends at 30 Nov 2026 23:59:59 in Morocco (Africa/Casablanca,
-// UTC+1). This is one fixed instant: visitors in any timezone are measured
-// against it. Selling / compare-at prices are NOT auto-reverted after this
-// date; they stay as they are until changed by hand.
-const BF_UNTIL = '2026-11-30T23:59:59+01:00';
-const BF_UNTIL_MS = Date.parse(BF_UNTIL);
 
 
 /* KOBG Pass6: catalog availability copy from existing soldOut/inStock only (not live inventory). */
@@ -2082,7 +2076,7 @@ function kobgAdSource() {
           <a href="${esc(p.url)}" tabindex="-1">
             <img src="${esc(p.img)}" alt="" width="48" height="60" loading="lazy" decoding="async">
             <span class="search-opt-txt"><span class="search-opt-name">${esc(p.short)}</span><span class="search-opt-meta">${esc(p.colour)} · ${esc(p.coll)}</span></span>
-            <span class="search-opt-price">${p.price ? formatDH(p.price) : 'Prix bientôt'}${p.compareAt > p.price ? `<s class="price-was">${formatDH(p.compareAt)}</s>` : ''}</span>
+            <span class="search-opt-price">${p.price ? formatDH(p.price) : 'Prix bientôt'}</span>
           </a>
         </li>`).join('') + (res.length ? `
         <li class="search-opt search-opt--all" role="option" id="searchOptAll" aria-selected="false">
@@ -2479,7 +2473,7 @@ function kobgAdSource() {
       now.className = 'pp-buy-now';
       now.id = 'ppBuyNow';
       now.setAttribute('aria-controls', 'codForm');
-      now.innerHTML = `<span class="pp-buy-now-main"><span>Commander maintenant</span>${ARROW}</span><span class="bf-cta-line"><span class="bf-cta-long">Offre Black Friday · se termine dans </span><span class="bf-cta-short">Black Friday · </span><span data-bf-cd aria-hidden="true"><span class="bf-cd-n" data-u="d">0</span><span class="bf-cd-u">j</span><span class="bf-cd-n" data-u="h">00</span><span class="bf-cd-u">h</span><span class="bf-cd-n" data-u="m">00</span><span class="bf-cd-u">min</span><span class="bf-cd-n" data-u="s">00</span><span class="bf-cd-u">s</span></span></span>`;
+      now.innerHTML = `<span>Commander maintenant</span>${ARROW}`;
       const sub = document.createElement('p');
       sub.className = 'pp-buy-now-sub';
       sub.textContent = 'Paiement à la livraison · Livraison gratuite · Sans compte';
@@ -2725,60 +2719,3 @@ document.addEventListener('click', (e) => {
   if (document.readyState === 'complete') load(); else window.addEventListener('load', load, { once: true });
 })();
 
-
-// ============ Black Friday announce bar: end date + countdown ============
-// Ticks once a second by rewriting digit text only (no animation, no flash
-// under prefers-reduced-motion). After BF_UNTIL the bar and its reserved
-// height are removed; compare-at prices are left unchanged.
-(() => {
-  const pad = (n) => (n < 10 ? '0' : '') + n;
-
-  const parts = (now) => {
-    const sec = Math.floor((BF_UNTIL_MS - now) / 1000);
-    if (sec < 0) return null;
-    return {
-      d: String(Math.floor(sec / 86400)),
-      h: pad(Math.floor((sec % 86400) / 3600)),
-      m: pad(Math.floor((sec % 3600) / 60)),
-      s: pad(sec % 60)
-    };
-  };
-
-  const hide = () => {
-    document.documentElement.classList.add('bf-ended');
-    document.documentElement.classList.remove('is-bf');
-    const bar = document.querySelector('.announce-bar');
-    if (bar) {
-      bar.setAttribute('hidden', '');
-      bar.setAttribute('aria-hidden', 'true');
-    }
-  };
-
-  const paint = (el, r) => {
-    const set = (u, v) => {
-      const n = el.querySelector('[data-u="' + u + '"]');
-      if (n && n.textContent !== v) n.textContent = v;
-    };
-    set('d', r.d);
-    set('h', r.h);
-    set('m', r.m);
-    set('s', r.s);
-  };
-
-  const tick = () => {
-    const r = parts(Date.now());
-    if (!r) { hide(); return false; }
-    document.querySelectorAll('[data-bf-cd]').forEach((el) => paint(el, r));
-    return true;
-  };
-
-  const run = () => {
-    if (Date.now() >= BF_UNTIL_MS) { hide(); return; }
-    document.documentElement.classList.add('is-bf');
-    if (!tick()) return;
-    const id = setInterval(() => { if (!tick()) clearInterval(id); }, 1000);
-  };
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
-  else run();
-})();
