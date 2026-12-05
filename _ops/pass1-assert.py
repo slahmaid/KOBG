@@ -13,7 +13,6 @@ LEAD = "Vos gants Rival pour le sac ou le sparring. Choisissez selon votre entra
 SENSITIVE = [
     "script.js",
     "assets/search-index.js",
-    "assets/wheel.js",
     "assets/account.js",
     "assets/admin.js",
     "assets/meta-pixel.js",

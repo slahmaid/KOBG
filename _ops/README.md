@@ -5,7 +5,7 @@ This folder is **not published** by GitHub Pages (Jekyll skips folders starting 
 | File | What it is |
 |---|---|
 | `order-apps-script.gs` | The order + admin backend (Google Apps Script web app). **Must be deployed — see step 1.** |
-| `test-backend.js` | 68 automated tests for the backend (orders, admin, customer accounts, loyalty points, admin Clients view, prize wheel, ad source). Run `node _ops/test-backend.js`. |
+| `test-backend.js` | Automated tests for the backend (orders, admin, customer accounts, loyalty points, admin Clients view, ad source, reviews). Run `node _ops/test-backend.js`. |
 | `KOBG-new-products.bundle` | Git bundle of the commit that added the RB1 Ultra, RS11V Vert/Noir, Body Shield Rouge/Blanc/Bleu, pads and coquilles. Moved here from the site root, where it was publicly downloadable. Not needed by the site. |
 | `gas-mock.js` | In-memory stand-in for Google's services, used by the tests and the dev server. |
 | `dev-server.js` | Local preview at `http://localhost:8080/` with a **fake** backend (nothing reaches Google). Run `node _ops/dev-server.js`; admin key `dev-admin-key-0123456789`. E-mails the backend would send (password-reset links) are printed in the console instead, and listed at `/__mails`. |
@@ -97,36 +97,18 @@ The admin has two tabs at the top: **Commandes** (unchanged) and **Clients**. Th
 
 **Backend:** two admin actions, `clients` (list) and `client` (one file), behind the same admin key / session token as the rest of the admin. They return a fixed whitelist of fields (ID, e-mail, name, phone, address, city, sign-up and last sign-in dates); **password salt/hash/iterations, session tokens and reset tokens are never sent**, which the tests check. Both read the Clients, Points and Commandes tabs on each call (no write); with thousands of accounts the list takes a few seconds to load.
 
-### Prize wheel « Roue de la chance »
+### Giveaway « Tirage au sort RB10 Intelli-Shock » (December 2026)
 
-A promotional game: one free spin per visitor, the prize goes to a customer account. Rules page: `reglement-jeu.html` (linked from the wheel, the CGV article 9 ter and the legal pages' menu).
+5 pairs of Rival RB10 Intelli-Shock bag gloves, 5 winners. Entry: any order on the site (1 achat = 1 chance), then « J'ai acheté » + the order number by Instagram DM to @knockoutboxing.gear. Ends **31/12/2026 23:59 Morocco time**. Rules page: `reglement-tirage-rb10.html` (footer of every page, legal pages' menu, sitemap).
 
-**Go-live (on top of the Clients-view version):**
+- **One config block:** `GIVEAWAY` near the top of `script.js` (end date, Instagram links, rules page, draw date). Then run `node _ops/build-min.js`.
+- **Draw date (TODO):** `GIVEAWAY.drawDate` is empty, so every text says « après le 31 décembre, en direct sur Instagram ». Once the date is decided, write it in French (e.g. `'3 janvier 2027 à 21 h'`) and rebuild: the sections, the merci block and the rules page (article 7) show it.
+- **What shows (only before the end date; it all hides by itself after, even on a page left open):** a closable black top bar with a live countdown (closed = hidden 3 days on that browser), a « Tirage au sort » section on the homepage (after the marquee) and on `/gants` (the ad landing page, after the hero), a « 1 achat = 1 chance » note under the order buttons of product pages, in the cart and on `commande`, and on `merci` an Instagram DM block: the message « J'ai acheté ✅ Commande n° KOBG-… », a « Copier le message » button and « Envoyer le message sur Instagram » (`https://ig.me/m/knockoutboxing.gear`, opens the app on phones; it also copies the message, since Instagram links can't pre-fill text).
+- **Meta Pixel:** a click on the DM button sends the custom event `GiveawayDMClick` (`order_id` = the order number). The Purchase event is unchanged.
+- **The rules page stays online after the end date** (it is the reference for the draw).
+- **Checking the entries:** only valid, confirmed and **delivered** orders count: compare the order numbers received by DM with the « Commandes » sheet / `admin.html` (status « Livrée »).
 
-1. Apps Script → select all → paste the new `order-apps-script.gs` → **Save**.
-2. Run **`setup`** once: it creates the **Roue** tab (one row per prize claimed) and the `WHEEL_SECRET` script property that signs every spin. (If you skip it, both are created at the first spin.) **Never share or edit `WHEEL_SECRET`**: changing it invalidates every spin not yet claimed.
-3. **Deploy › Manage deployments ›** pencil **› Version: New version › Deploy** (same `/exec` URL).
-4. Publish the site files (section 2): `assets/wheel.js`, `reglement-jeu.html`, `styles.css`, `script.js`, `assets/account.js`, `compte.html`, `admin.html`, `assets/admin.js`, `assets/admin.css`, the pages that load the wheel, the legal pages and `sitemap.xml`. If the site goes out before step 3, the old Apps Script answers `bad_action` to `wheel_spin`: the wheel shows « La Roue de la chance ouvre très bientôt… » (and the browser console says the deployment is outdated); nothing else is affected. The wheel never opens by itself: only the floating button or a link to `#roue` opens it.
-
-**What visitors see:** the wheel never opens by itself. A floating **« Tentez votre chance »** button (bottom right, bottom left on phones; hidden near the footer and, on phones, while scrolling down) on the **homepage only** (`index.html` is the only page that loads `assets/wheel.js`) opens it (it becomes « Mon lot à réclamer » / « Mon lot » after the spin). `/#roue` (or `/?roue`) opens it directly. A prize won and not yet claimed stays in the browser and is still added at sign-in / sign-up on `compte`. To show it on another page again, add `<script src="assets/wheel.js"></script>` after `script.js` there. Only the **START** button in the centre spins. The server draws the prize and the wheel stops on that slice. The result asks to create an account (the prize is added automatically) or sign in. A signed-in customer gets it at once. The prize then shows in **Mon compte › Mon lot**.
-
-**The prizes:**
-
-- **Points** (10/25/50/100) go into the loyalty ledger with the reason « Roue de la chance » and can be spent right away.
-- **Discounts** (-20 % / -50 %) can be used once, on the items of one order placed while signed in, within 30 days. They are not combined with a promo code: the code is ignored, and the customer can untick the discount to keep it for later. They do combine with points. Free delivery is still judged on the price before the discount. The discount comes back if the order is set to **Annulée** or **Retournée**. Orders that used it have « ROUE » in the « Code promo » column.
-- **Gifts** (gloves, body protector) wait for the team. The order drawer, the client row and file and the **Roue** tab show « 🎁 Cadeau à remettre ». Call the customer to choose model and size, hand it over (for example with their next order), then click **Marquer remis**.
-
-**Admin, Roue tab (`admin.html#roue`):** totals (spins since launch, counted in the `WHEEL_STATS` script property; prizes claimed; gifts to hand over; discounts used); the list of gifts to hand over; each prize with its odds, how often it was drawn and claimed, still open and used; the last prizes claimed (click an e-mail to open the client file). The admin endpoint returns the spin ID, client, e-mail, status and dates only — no token, no secret, no password data.
-
-**Changing the odds or prizes:** edit `WHEEL` in `order-apps-script.gs` (odds in %, must add up to exactly 100, none may be 0 — otherwise the wheel refuses to spin). Keep the **same slice order** in `SLICES` in `assets/wheel.js` (labels, photos) and in `FILL` (colours), and update the prize list (« Lots », article 4) in `reglement-jeu.html`. To stop the game: `on: false` in `WHEEL` (the wheel then says it is unavailable) and remove the `<script src="assets/wheel.js">` tags; already-won prizes stay valid.
-
-**One spin per person — what is and is not enforced:**
-
-- The spin result is an HMAC-signed token kept in the browser (`localStorage`). Reloading or coming back shows the same result. An edited token is refused.
-- **Clearing the browser's storage (or another browser / private window) gives a new spin, but never a second prize**: the claim is checked on the server, one per spin, per account, per e-mail and per phone number. An account that already received a prize cannot claim another one. Someone could still spin many times before creating one account and keep the best result. That is why the rare prizes are very rare and spins are capped at 400/hour for the whole site (Apps Script cannot see IP addresses).
-- A spin must be claimed within 30 days.
-
-**Local test:** `node _ops/dev-server.js` serves the site with the fake backend. Dev-only: `http://localhost:8080/__wheel?slice=8` makes the *next* spin land on slice 8 (0–9, same order as `WHEEL`), to try a discount or a gift. It only exists in the local preview, not in the Apps Script.
+The former « Roue de la chance » game was removed entirely (front end, `reglement-jeu.html`, admin « Roue » tab and the Apps Script actions). The **Roue** tab of the Google Sheet is no longer read or written: keep it as an archive or delete it. Script properties `WHEEL_SECRET` and `WHEEL_STATS` can be deleted.
 
 ### Ad tracking (Meta Pixel + « Source (pub) » column)
 
@@ -168,9 +150,10 @@ Also:
 - **Prices, sizes, products:** the backend reads them from `assets/search-index.js` on the live site (cached 10 min). Update that file whenever product cards change — nothing to edit in the script.
 - **A product without a price:** `price: 0` in the index means "not on sale". The server refuses it, the cart drops it, and its cards and page show « Prix bientôt disponible » (`.price-soon`), with no `offers` in its JSON-LD. The three RB1 Ultra colours are in this state: to put one on sale, set its price in the index, on its cards (`data-price`, `.product-price`) and on its page (`.pp-price`, `#ppAdd`, JSON-LD).
 - **A new product:** add its card to `recherche.html` too (with `data-pid="<id>"`), otherwise the header search finds it but the results page does not. Every product in the index needs a card there.
-- **Prize wheel:** `WHEEL` in `order-apps-script.gs`, `SLICES`/`FILL` in `assets/wheel.js` and the prize list in `reglement-jeu.html` must describe the same 10 slices in the same order.
+- **Giveaway:** `GIVEAWAY` in `script.js` (dates, links, draw date) and the texts of `reglement-tirage-rb10.html` must say the same thing.
 - **Promo codes (none since the 10 % KOBG26 code was removed; `PROMO_CODES = {}` in the `.gs`, nothing in `script.js`), delivery fee (currently 0 = free delivery), free-delivery threshold:** set in **both** the CONFIG block of `script.js` and the CONFIG block of `order-apps-script.gs` (then redeploy, step 1.6).
 - **Moving to a custom domain** (recommended, see below): update `SITE_URL` in the `.gs` (also used in password-reset e-mails), the canonical/OG URLs in every page, `sitemap.xml` and `robots.txt`.
+- **Ad-landing catalog (`/catalog`):** a standalone page, kept out of the main nav, the footer and `sitemap.xml`. No cart: orders go through its own bottom sheet. After adding or editing a product page, run `node _ops/build-catalog-data.js` (photos and key info for the sheet). See `_ops/CHANGES-catalog.md`.
 - **New pages:** copy the header from an existing page; it includes the account icon (`#acctBtn`) next to the cart. `compte.html` is `noindex`, blocked in `robots.txt` and deliberately left out of `sitemap.xml`.
 
 ### Performance (what keeps the pages fast — keep it when editing)

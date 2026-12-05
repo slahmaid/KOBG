@@ -28,7 +28,7 @@
   <!-- seo:end -->
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.min.css?v=e6e1af2e0d">
+  <link rel="stylesheet" href="styles.min.css?v=f9364809b6">
   <!-- Meta Pixel Code -->
   <!-- End Meta Pixel Code -->
 </head>
@@ -98,6 +98,25 @@
       </div>
     </section>
     <p class="merci-test" id="merciTest" role="status" hidden><strong>Mode test</strong> · Aucune commande n’a été envoyée&nbsp;: l’adresse d’envoi (ORDER_ENDPOINT dans script.js) n’est pas configurée.</p>
+    <!-- ============ TIRAGE AU SORT RB10: the Instagram DM step (script.js: kobgGwMerci + GIVEAWAY; hidden after 31/12/2026 23:59) ============ -->
+    <section class="gw-merci" id="gwMerci" aria-labelledby="gwMerciH" hidden>
+      <div class="gw-merci-txt">
+        <p class="promo-tag"><span class="promo-dot" aria-hidden="true"></span>Tirage au sort RB10 Intelli-Shock</p>
+        <h2 class="gw-merci-h" id="gwMerciH">Dernière étape&nbsp;: participez au tirage</h2>
+        <p>Envoyez «&nbsp;J’ai acheté&nbsp;» avec votre numéro de commande en message privé Instagram à <strong>@knockoutboxing.gear</strong>. 1&nbsp;achat = 1&nbsp;chance de gagner une des <strong>5 paires de gants de sac Rival RB10 Intelli-Shock</strong>.</p>
+      </div>
+      <div class="gw-merci-act">
+        <div class="gw-msg">
+          <p class="gw-msg-l">Votre message</p>
+          <p class="gw-msg-txt" id="gwMsg">J'ai acheté ✅</p>
+          <p class="gw-msg-hint" id="gwMsgHint" hidden>Ajoutez votre numéro de commande (KOBG-…) à la fin du message.</p>
+          <button type="button" class="gw-copy" id="gwCopy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Copier le message</span></button>
+          <p class="gw-copy-ok" id="gwCopyOk" role="status" hidden></p>
+        </div>
+        <a class="gw-dm" id="gwDm" href="https://ig.me/m/knockoutboxing.gear" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor"/></svg>Envoyer le message sur Instagram</a>
+      </div>
+      <p class="gw-fine">Seules les commandes valides, confirmées et livrées participent. Participation jusqu’au 31&nbsp;décembre 2026 à 23&nbsp;h&nbsp;59 (heure du Maroc), tirage au sort <span data-gw-draw>après le 31 décembre, en direct sur Instagram</span>. Ce tirage au sort n’est ni sponsorisé, ni soutenu, ni administré par Meta, Facebook ou Instagram, et n’y est pas associé. <a href="reglement-tirage-rb10">Règlement du tirage</a></p>
+    </section>
     <div class="merci-grid">
       <article class="pp-card merci-recap" id="merciRecap" aria-labelledby="merciRecapH" hidden>
         <p class="promo-tag"><span class="promo-dot" aria-hidden="true"></span>Récapitulatif</p>
@@ -201,6 +220,7 @@
           <li><a href="mentions-legales">Mentions légales</a></li>
           <li><a href="cgv">CGV</a></li>
           <li><a href="confidentialite">Confidentialité</a></li>
+          <li><a href="reglement-tirage-rb10">Règlement du tirage</a></li>
         </ul>
         <a href="/#faq" class="footer-faq-link">Une question&nbsp;? Consultez la FAQ</a>
         <button type="button" class="footer-top-btn" id="backToTop" aria-label="Retour en haut de la page">
@@ -255,6 +275,6 @@
   </div>
   <script src="/assets/meta-pixel.js" data-pageview="off"></script>
   <script src="assets/search-index.js"></script>
-  <script src="script.min.js?v=8845dbd563"></script>
+  <script src="script.min.js?v=ef6cd6fc13"></script>
 </body>
 </html>

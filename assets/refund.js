@@ -1,6 +1,6 @@
 /* Politique de remboursement : bottom sheet opened by any link with class "js-refund"
    (static link under each order form, href="cgv#remboursement" so it still works without JS).
-   Content = summary of CGV articles 6–9 ter; the CGV stay the reference. */
+   Content = summary of CGV articles 6–9 bis; the CGV stay the reference. */
 (() => {
   'use strict';
   // no <dialog> (Safari < 15.4): the links keep their href, cgv#remboursement
@@ -18,7 +18,7 @@
       </button>
     </header>
     <div class="sheet-body" id="refundBody" tabindex="0" aria-label="Contenu de la politique de remboursement">
-      <p class="sheet-lead">Résumé des articles 6 à 9 ter de nos <a href="${CGV}">conditions générales de vente</a>, qui font foi.</p>
+      <p class="sheet-lead">Résumé des articles 6 à 9 bis de nos <a href="${CGV}">conditions générales de vente</a>, qui font foi.</p>
       <section class="sheet-sec">
         <h3>Rien à payer en ligne</h3>
         <ul>
@@ -68,14 +68,14 @@
         <p>Pour changer de taille ou de coloris : retournez l’article dans les conditions ci-dessus puis, une fois le retour accepté, passez une nouvelle commande. Un doute entre deux tailles ? Écrivez-nous avant de commander.</p>
       </section>
       <section class="sheet-sec">
-        <h3>Points fidélité et Roue de la chance</h3>
+        <h3>Points fidélité</h3>
         <ul>
           <li>Commande annulée ou retournée : les <strong>points utilisés sont recrédités</strong>.</li>
           <li>Retour d’une commande livrée : les points qu’elle avait rapportés sont déduits du solde (qui peut devenir temporairement négatif, puis se reconstitue avec vos prochains achats).</li>
-          <li>Les points et les lots de la Roue de la chance n’ont <strong>pas de valeur monétaire</strong> : ils ne sont pas échangeables contre de l’argent.</li>
+          <li>Les points fidélité n’ont <strong>pas de valeur monétaire</strong> : ils ne sont pas échangeables contre de l’argent.</li>
         </ul>
       </section>
-      <p class="sheet-foot"><a class="sheet-cgv" href="${CGV}">Lire les articles 6 à 9 ter des CGV</a><span> · Contact : <a href="mailto:${MAIL}">${MAIL}</a></span></p>
+      <p class="sheet-foot"><a class="sheet-cgv" href="${CGV}">Lire les articles 6 à 9 bis des CGV</a><span> · Contact : <a href="mailto:${MAIL}">${MAIL}</a></span></p>
     </div>
   </div>`;
 

@@ -40,6 +40,46 @@ const FREE_SHIPPING_FROM = 2000;
 // Display only: the Apps Script (LOYALTY there) credits, checks and deducts the points. Keep both equal.
 const LOYALTY = { step: 1500, reward: 50 };
 
+// =========================================================
+// GIVEAWAY « Tirage au sort RB10 Intelli-Shock » (December 2026) — edit only this block.
+// Every giveaway element (top bar with countdown, the « Tirage au sort » sections of the homepage and /gants, the
+// « 1 achat = 1 chance » notes near add-to-cart / in the cart / on commande, the Instagram DM block of merci) is shown
+// only BEFORE `end`, and hides by itself once it is past, also on a page left open. The rules page
+// (reglement-tirage-rb10.html) stays online as the reference.
+const GIVEAWAY = {
+  end: '2026-12-31T23:59:00+01:00',              // end of entries: 31/12/2026 23:59, Morocco time (Africa/Casablanca, UTC+1)
+  // TODO: the draw date is not decided yet. Once it is, write it here in French (e.g. '3 janvier 2027 à 21 h'):
+  // every « tirage » text of the site (sections, merci, rules page) then shows it. Empty = « après le 31 décembre ».
+  drawDate: '',
+  dm: 'https://ig.me/m/knockoutboxing.gear',      // opens the Instagram app's DM on phones
+  ig: 'https://instagram.com/knockoutboxing.gear',
+  handle: '@knockoutboxing.gear',
+  rules: 'reglement-tirage-rb10',
+  barKey: 'kobg-gw-bar-v1',                       // localStorage: top bar closed by the visitor (comes back after 3 days)
+};
+const GW_END = Date.parse(GIVEAWAY.end);
+const kobgGwOn = () => Date.now() < GW_END;
+const kobgGwDraw = () => (GIVEAWAY.drawDate ? `le ${GIVEAWAY.drawDate}, en direct sur Instagram` : 'après le 31 décembre, en direct sur Instagram');
+// "26j 09h 12m 05s" (days dropped on the last day)
+function kobgGwLeft() {
+  const ms = Math.max(0, GW_END - Date.now());
+  const s = Math.floor(ms / 1000), p = (n) => String(n).padStart(2, '0');
+  const d = Math.floor(s / 86400), h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60;
+  return `${d ? `${d}j ` : ''}${p(h)}h ${p(m)}m ${p(s % 60)}s`;
+}
+// merci: the DM message carries the order number when the page has one
+function kobgGwMerci(orderId) {
+  const box = document.getElementById('gwMerci');
+  if (!box) return;
+  box.dataset.order = orderId || '';
+  const msg = `J'ai acheté ✅${orderId ? ` Commande n° ${orderId}` : ''}`;
+  const out = document.getElementById('gwMsg');
+  if (out) out.textContent = msg;
+  const hint = document.getElementById('gwMsgHint');
+  if (hint) hint.hidden = !!orderId;
+  box.hidden = !kobgGwOn();
+}
+
 
 
 /* KOBG Pass6: catalog availability copy from existing soldOut/inStock only (not live inventory). */
@@ -157,7 +197,7 @@ function kobgAdSource() {
   };
   const lenisSync = () => {
     if (!lenis) return;
-    if (document.body.classList.contains('menu-open') || document.body.classList.contains('cart-open') || document.documentElement.matches('.wheel-open, .sheet-open')) lenis.stop();
+    if (document.body.classList.contains('menu-open') || document.body.classList.contains('cart-open') || document.documentElement.matches('.sheet-open')) lenis.stop();
     else lenis.start();
   };
   function startLenis() {
@@ -242,11 +282,13 @@ function kobgAdSource() {
   });
 
   function setDrop(open) {
+    if (!drop || !dropToggle) return;
     drop.classList.toggle('is-open', open);
     dropToggle.setAttribute('aria-expanded', String(open));
   }
 
   function setMenu(open) {
+    if (!burger || !nav) return;
     if (open) {
       // it opens with the collection tiles showing, laid out before it fades in
       // so the expand animation doesn't play on top of the entrance
@@ -271,19 +313,19 @@ function kobgAdSource() {
   let headerTick = false;
   const syncHeader = () => {
     headerTick = false;
-    header.classList.toggle('is-scrolled', window.scrollY > 8);
+    if (header) header.classList.toggle('is-scrolled', window.scrollY > 8);
   };
   window.addEventListener('scroll', () => {
     if (!headerTick) { headerTick = true; requestAnimationFrame(syncHeader); }
   }, { passive: true });
   syncHeader();
 
-  burger.addEventListener('click', (e) => {
+  if (burger) burger.addEventListener('click', (e) => {
     e.stopPropagation();
     setMenu(!isMenuOpen());
   });
 
-  dropToggle.addEventListener('click', (e) => {
+  if (dropToggle && drop) dropToggle.addEventListener('click', (e) => {
     e.stopPropagation();
     if (hoverOpened && !mobile.matches) { hoverOpened = false; return; }
     hoverOpened = false;
@@ -292,6 +334,7 @@ function kobgAdSource() {
 
   // a click outside closes whatever is open (and does nothing when nothing is)
   document.addEventListener('click', (e) => {
+    if (!nav || !drop) return;
     if (nav.contains(e.target)) {
       if (!drop.contains(e.target) && !isMenuOpen()) setDrop(false);
     } else if (isMenuOpen()) {
@@ -302,7 +345,7 @@ function kobgAdSource() {
   });
 
   // picking a link closes the mobile menu (and the desktop dropdown)
-  nav.addEventListener('click', (e) => {
+  if (nav) nav.addEventListener('click', (e) => {
     if (e.target.closest('a')) setMenu(false);
   });
 
@@ -310,6 +353,7 @@ function kobgAdSource() {
   // tabbing out of it closes it. Escape closes it and keeps it shut until focus leaves.
   let dropDismissed = false;
   let hoverOpened = false;   // a click (or tap) on the chevron right after hover-open keeps it open
+  if (drop && dropToggle) {
   drop.addEventListener('mouseenter', () => {
     if (mobile.matches || drop.classList.contains('is-open')) return;
     setDrop(true);
@@ -328,6 +372,7 @@ function kobgAdSource() {
     dropDismissed = false;
     if (!isMenuOpen()) setDrop(false);
   });
+  }
 
   // rotating into the desktop layout drops the mobile menu state
   mobile.addEventListener?.('change', (e) => {
@@ -338,12 +383,12 @@ function kobgAdSource() {
     if (e.key !== 'Escape') return;
     if (isMenuOpen()) {
       setMenu(false);
-      burger.focus();
-    } else if (drop.classList.contains('is-open')) {
+      burger?.focus();
+    } else if (drop?.classList.contains('is-open')) {
       const hadFocus = drop.contains(document.activeElement);
       dropDismissed = hadFocus;
       setDrop(false);
-      if (hadFocus) dropToggle.focus();
+      if (hadFocus) dropToggle?.focus();
     }
   });
 
@@ -386,27 +431,30 @@ function kobgAdSource() {
   // Cart: client-side only. Items live in localStorage;
   // "Acheter maintenant" goes to commande (cash-on-delivery form + summary).
   // ---------------------------------------------------------
-  const cartBtn = document.getElementById('cartBtn');
-  const cartCount = document.getElementById('cartCount');
-  const drawer = document.getElementById('cartDrawer');
-  const overlay = document.getElementById('cartOverlay');
-  const cartList = document.getElementById('cartList');
-  const cartEmpty = document.getElementById('cartEmpty');
-  const cartFoot = document.getElementById('cartFoot');
-  const cartHead = drawer.querySelector('.cart-head');
+  // Pages without a cart (the /catalog ad landing orders through its own sheets): every missing cart element is a
+  // detached stand-in, so the cart code below runs on nothing and nothing cart-related is shown.
+  const cartEl = (id, tag = 'div') => document.getElementById(id) || Object.assign(document.createElement(tag), { id: '' });
+  const cartBtn = cartEl('cartBtn', 'button');
+  const cartCount = cartEl('cartCount');
+  const drawer = cartEl('cartDrawer');
+  const overlay = cartEl('cartOverlay');
+  const cartList = cartEl('cartList');
+  const cartEmpty = cartEl('cartEmpty');
+  const cartFoot = cartEl('cartFoot');
+  const cartHead = drawer.querySelector('.cart-head') || document.createElement('div');
   const cartDesk = window.matchMedia('(min-width: 1024px) and (min-aspect-ratio: 81/100)');
   const CART_DENSITY = [['xl', 236], ['lg', 320], ['md', 284], ['sm', 252], ['xs', 226]];   // [name, card width px]
-  const cartHeadCount = document.getElementById('cartHeadCount');
-  const cartSubtotal = document.getElementById('cartSubtotal');
-  const cartCheckout = document.getElementById('cartCheckout');
-  const discountLine = document.getElementById('cartDiscountLine');
-  const discountEl = document.getElementById('cartDiscount');
-  const discountCode = document.getElementById('cartDiscountCode');
-  const shippingEl = document.getElementById('cartShipping');
-  const totalEl = document.getElementById('cartTotal');
-  const cartClose = document.getElementById('cartClose');
-  const toast = document.getElementById('toast');
-  const toastTxt = toast.querySelector('.toast-txt');
+  const cartHeadCount = cartEl('cartHeadCount');
+  const cartSubtotal = cartEl('cartSubtotal');
+  const cartCheckout = cartEl('cartCheckout');
+  const discountLine = cartEl('cartDiscountLine');
+  const discountEl = cartEl('cartDiscount');
+  const discountCode = cartEl('cartDiscountCode');
+  const shippingEl = cartEl('cartShipping');
+  const totalEl = cartEl('cartTotal');
+  const cartClose = cartEl('cartClose', 'button');
+  const toast = cartEl('toast');
+  const toastTxt = toast.querySelector('.toast-txt') || toast;
   const behindCart = document.querySelectorAll('.page, .marquee, .products, .glove-banner, .features, .faq, .site-footer, .sub-main, .legal-wrap, .header');
   const addedTimers = new WeakMap();
   const MAX_QTY = 99;
@@ -455,11 +503,9 @@ function kobgAdSource() {
 
   // promo codes were removed: drop a code saved by an older version of the site
   try { localStorage.removeItem(PROMO_STORAGE_KEY); } catch (err) { /* ignore */ }
-  try { localStorage.removeItem('kobg-wheel-v1'); } catch (err) { /* ignore */ }
-  try { localStorage.removeItem('kobg-roue-v1'); } catch (err) { /* ignore */ }
   function calcTotals(sub) {
     const shipping = sub === 0 || sub >= FREE_SHIPPING_FROM ? 0 : SHIPPING_FEE;
-    return { sub, pct: 0, discount: 0, shipping, total: sub + shipping, wheel: false, code: '' };
+    return { sub, pct: 0, discount: 0, shipping, total: sub + shipping, code: '' };
   }
   const totals = () => calcTotals(totalPrice());
   const plainDH = (n) => formatDH(n).replace(/\u00a0/g, ' ');
@@ -746,8 +792,8 @@ function kobgAdSource() {
   });
   cartClose.addEventListener('click', () => setCart(false));
   overlay.addEventListener('click', () => setCart(false));
-  document.getElementById('cartContinue').addEventListener('click', () => setCart(false));
-  document.getElementById('cartShop').addEventListener('click', () => {
+  cartEl('cartContinue', 'button').addEventListener('click', () => setCart(false));
+  cartEl('cartShop', 'button').addEventListener('click', () => {
     lastFocus = null;
     setCart(false);
   });
@@ -1161,7 +1207,9 @@ function kobgAdSource() {
   };
   // wires one order form: inline French errors, honeypot, busy state (no double submit), send, then merci.
   // getOrder() returns { items, sub, source } or { blocked: 'message' } (it shows its own hint, e.g. the size).
-  function codForm(form, { getOrder, onSuccess, pxInfo, peekItems }) {
+  // inline: true (/catalog) waits for the server's answer (same retries as merci), shows any refusal in the form
+  // and hands the confirmed order to onSuccess instead of going to merci.
+  function codForm(form, { getOrder, onSuccess, pxInfo, peekItems, inline }) {
     const submit = form.querySelector('.cod-submit');
     // Meta Pixel: InitiateCheckout once per page, when the visitor starts filling an order form
     const pxCheckout = () => { if (window.kobgPxCheckout) return; window.kobgPxCheckout = true; let p = null; try { p = pxInfo ? pxInfo() : null; } catch (err) { p = null; } kobgPxTrack('InitiateCheckout', p || {}); };
@@ -1195,7 +1243,7 @@ function kobgAdSource() {
       submit.disabled = on || form.classList.contains('is-oos');
       submit.classList.toggle('is-loading', on);
       submit.setAttribute('aria-busy', String(on));
-      submitTxt.textContent = on ? 'Envoi en cours…' : (form.classList.contains('is-oos') ? 'Épuisé' : 'Confirmer la commande');
+      submitTxt.textContent = on ? 'Envoi en cours…' : (form.classList.contains('is-oos') ? 'Épuisé' : (submit.dataset.label || 'Confirmer la commande'));
     };
     window.addEventListener('pageshow', (e) => { if (e.persisted) setBusy(false); });   // back from merci
     const pts = pointsBox(form);
@@ -1270,7 +1318,8 @@ function kobgAdSource() {
       const bad = fields.filter((el) => !check(el));
       if (bad.length) {
         showAlert(bad.length > 1 ? 'Merci de compléter les champs indiqués en rouge.' : 'Merci de corriger le champ indiqué en rouge.');
-        smoothTo(bad[0], { block: 'center' });
+        if (inline) bad[0].scrollIntoView({ block: 'center', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+        else smoothTo(bad[0], { block: 'center' });
         bad[0].focus({ preventScroll: true });
         return;
       }
@@ -1312,6 +1361,33 @@ function kobgAdSource() {
       // Thank-you at once: waiting for Apps Script (sheet + e-mail + Meta) made customers cancel.
       // The same order number is sent in the background (keepalive) and confirmed again on merci
       // (the server stores a number only once). Client-side validation has already run.
+      if (inline) {
+        let res = { ok: false, error: 'network' };
+        if (!url) res = { ok: true, test: true };
+        else {
+          for (let i = 0; i < 3; i++) {
+            res = await sendOrder(body);
+            if (res.ok || !SOFT_ORDER_ERRORS[res.error]) break;
+            await new Promise((r) => setTimeout(r, 800 * (i + 1)));
+          }
+        }
+        if (!res.ok) {                    // same order number on the next try (unless something changes)
+          setBusy(false);
+          const fieldEl = res.error === 'bad_field' && res.field && form.elements[res.field];
+          if (fieldEl && fieldEl.id) { setErr(fieldEl, 'Vérifiez ce champ.'); fieldEl.focus(); }
+          showAlert(ORDER_ERRORS[res.error] || ORDER_ERRORS.network);
+          return;
+        }
+        pending = null;
+        const final = confirmedOrder({ ...payload, test: !url }, res);
+        try { sessionStorage.setItem(LAST_ORDER_KEY, JSON.stringify(final)); } catch (err) { /* private mode */ }
+        pxPurchase(final);
+        setBusy(false);
+        form.reset();
+        fields.forEach((el) => setErr(el, ''));
+        onSuccess(final);
+        return;
+      }
       const done = { ...payload };
       pending = null;
       try { sessionStorage.setItem(LAST_ORDER_KEY, JSON.stringify({ ...done, test: !url, pendingSend: !!url })); } catch (err) { /* private mode */ }
@@ -1401,6 +1477,58 @@ function kobgAdSource() {
     });
   }
 
+  // ---- /catalog (ad landing, no cart): the order form of its order sheet. assets/catalog.js drives the three sheets
+  // (product, form, thank-you); this wires the SAME order form as commande: rules, honeypot, unfinished-order capture,
+  // order number, ad source, Meta ids, one send to the order server; inline: the answer is awaited, no redirect.
+  const cgForm = document.getElementById('cgForm');
+  if (cgForm && window.KOBG_CG) {
+    const cg = window.KOBG_CG;
+    window.kobgPxCheckout = true;          // InitiateCheckout is sent by catalog.js when the form sheet opens
+    const api = codForm(cgForm, {
+      inline: true,
+      peekItems: () => { const it = cg.item(); return it ? [it] : []; },
+      getOrder: () => {
+        const it = cg.item();
+        if (!it) return { blocked: 'Choisissez votre produit et votre taille avant de valider.' };
+        return { source: 'catalogue', sub: it.lineTotal, items: [it] };
+      },
+      onSuccess: (order) => cg.done(order),
+    });
+    cg.ready({ formatDH, phonePretty, esc, calcTotals, showAlert: api.showAlert, gwMerci: kobgGwMerci, gwOn: kobgGwOn, gwRules: GIVEAWAY.rules });
+  }
+
+  // Meta Pixel: Purchase, once per confirmed order and browser (event id = order number, the same id the Apps Script
+  // sends to the Conversions API, so Meta counts it once). Not in test mode. Used by merci and the /catalog sheets.
+  function pxPurchase(order) {
+    try {
+      const pk = 'kobg_px_purchase_' + order.orderId;
+      if (order.test || localStorage.getItem(pk)) return;
+      const items = order.items || [];
+      kobgPxTrack('Purchase', {
+        value: +order.total || 0, currency: 'MAD',
+        content_ids: items.map((it) => it.id || it.name),
+        content_type: 'product', num_items: items.reduce((a, it) => a + (+it.qty || 0), 0),
+        contents: items.map((it) => ({ id: it.id || it.name, quantity: +it.qty || 1, item_price: +it.unitPrice || 0 }))
+      }, { eventID: order.orderId });
+      localStorage.setItem(pk, '1');
+    } catch (err) { /* pixel blocked */ }
+  }
+  // the order as the server confirmed it (it re-prices every order), else as sent
+  function confirmedOrder(o, res) {
+    const srv = res && res.data && Number.isFinite(res.data.total) ? res.data : null;
+    const done = srv ? {
+      ...o,
+      orderId: /^KOBG-\d{6}-[A-Z0-9]{4}$/.test(srv.orderId) ? srv.orderId : o.orderId,
+      items: Array.isArray(srv.items) ? srv.items : o.items,
+      subtotal: +srv.subtotal || 0, promoCode: srv.promoCode || '', discountPct: +srv.discountPct || 0,
+      discount: +srv.discount || 0, delivery: +srv.delivery || 0, total: srv.total, linked: srv.linked === true,
+      points: +srv.points || 0, balance: Number.isFinite(srv.balance) ? srv.balance : null,
+      pendingSend: false,
+    } : { ...o, pendingSend: false };
+    delete done.cartBackup;
+    return done;
+  }
+
   // Re-send a stored order from merci (same number: the server stores it only once). Soft failures are retried.
   const SOFT_ORDER_ERRORS = { timeout: 1, network: 1, busy: 1, http: 1 };
   async function confirmStoredOrder(o) {
@@ -1433,6 +1561,7 @@ function kobgAdSource() {
     if (o && (!o.orderId || (qid && o.orderId !== qid))) o = null;
     const paintMerci = (order, firePx) => {
       const id = order ? order.orderId : (/^KOBG-\d{6}-[A-Z0-9]{4}$/.test(qid) ? qid : '');
+      kobgGwMerci(id);
       if (id) {
         $('merciId').textContent = id;
         $('merciNumWrap').hidden = false;
@@ -1449,27 +1578,13 @@ function kobgAdSource() {
       $('merciTest').hidden = !order.test;
       document.querySelectorAll('.acct-note--merci').forEach((el) => el.remove());
       // Meta Pixel: Purchase, once per confirmed order (not on reload, not in test mode, not before the send lands)
-      if (firePx) {
-        try {
-          const pk = 'kobg_px_purchase_' + order.orderId;
-          if (!order.test && !localStorage.getItem(pk)) {
-            const items = order.items || [];
-            kobgPxTrack('Purchase', {
-              value: +order.total || 0, currency: 'MAD',
-              content_ids: items.map((it) => it.id || it.name),
-              content_type: 'product', num_items: items.reduce((a, it) => a + (+it.qty || 0), 0),
-              contents: items.map((it) => ({ id: it.id || it.name, quantity: +it.qty || 1, item_price: +it.unitPrice || 0 }))
-            }, { eventID: order.orderId });
-            localStorage.setItem(pk, '1');
-          }
-        } catch (err) { /* pixel blocked */ }
-      }
+      if (firePx) pxPurchase(order);
       $('merciItems').innerHTML = (order.items || []).map((it) => `
         <li class="merci-item"><span class="merci-item-name"><strong>${esc(it.name)}</strong>${[it.colour, it.size].filter(Boolean).length ? `<small>${esc([it.colour, it.size].filter(Boolean).join(' · '))}</small>` : ''}</span>
           <span class="merci-item-qty">${esc(it.qty)} × ${formatDH(+it.unitPrice || 0)}</span><strong class="merci-item-total">${formatDH(+it.lineTotal || 0)}</strong></li>`).join('');
       $('merciTotals').innerHTML = `
         <p class="cart-line cart-line--sub"><span>Sous-total</span><strong>${formatDH(order.subtotal || 0)}</strong></p>
-        ${order.discount ? `<p class="cart-line cod-line--disc"><span>Réduction ${order.promoCode === 'ROUE' ? 'Roue de la chance' : esc(order.promoCode)} (-${esc(order.discountPct)}&nbsp;%)</span><strong>-${formatDH(order.discount)}</strong></p>` : ''}
+        ${order.discount ? `<p class="cart-line cod-line--disc"><span>Réduction ${esc(order.promoCode)} (-${esc(order.discountPct)}&nbsp;%)</span><strong>-${formatDH(order.discount)}</strong></p>` : ''}
         <p class="cart-line"><span>Livraison</span><strong>${order.delivery ? formatDH(order.delivery) : '0\u00a0DH'}</strong></p>
         ${order.points ? `<p class="cart-line cod-line--pts"><span>Points fidélité</span><strong>-${formatDH(+order.points)}</strong></p>` : ''}
         <p class="cart-total"><span>À payer à la livraison</span><strong>${formatDH(order.total || 0)}</strong></p>`;
@@ -1492,17 +1607,7 @@ function kobgAdSource() {
       ($('merciNumWrap') || $('merciLead')).after(status);
       confirmStoredOrder(o).then((res) => {
         if (res.ok) {
-          const srv = res.data && Number.isFinite(res.data.total) ? res.data : null;
-          const done = srv ? {
-            ...o,
-            orderId: /^KOBG-\d{6}-[A-Z0-9]{4}$/.test(srv.orderId) ? srv.orderId : o.orderId,
-            items: Array.isArray(srv.items) ? srv.items : o.items,
-            subtotal: +srv.subtotal || 0, promoCode: srv.promoCode || '', discountPct: +srv.discountPct || 0,
-            discount: +srv.discount || 0, delivery: +srv.delivery || 0, total: srv.total, linked: srv.linked === true,
-            points: +srv.points || 0, balance: Number.isFinite(srv.balance) ? srv.balance : null, wheel: +srv.wheel || 0,
-            pendingSend: false,
-          } : { ...o, pendingSend: false };
-          delete done.cartBackup;
+          const done = confirmedOrder(o, res);
           try { sessionStorage.setItem(LAST_ORDER_KEY, JSON.stringify(done)); } catch (err) { /* private mode */ }
           status.remove();
           paintMerci(done, true);
@@ -1519,6 +1624,7 @@ function kobgAdSource() {
             : ' Vous pouvez <a href="merci?commande=' + encodeURIComponent(o.orderId) + '">réessayer d’enregistrer</a>, ou nous écrire à <a href="mailto:info@knockoutboxinggear.com">info@knockoutboxinggear.com</a>.');
         $('merciTag').textContent = 'Commande';
         $('merciTitle').textContent = 'Votre commande n’a pas pu être enregistrée';
+        if ($('gwMerci')) $('gwMerci').hidden = true;      // no giveaway step for an order that did not reach us
         $('merciLead').textContent = 'Elle n’est pas encore arrivée jusqu’à nous. Réessayez, ou contactez-nous avec le numéro affiché.';
         document.title = 'Commande non enregistrée — Knockout Boxing Gear';
       });
@@ -2878,4 +2984,108 @@ const kobgEsc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ 
     if (r.ok) { form.reset(); say('Bienvenue dans le club KOBG ! Vous recevrez nos prochaines nouveautés par e-mail.', true); }
     else say(r.error === 'bad_field' && r.field === 'email' ? 'Adresse e-mail invalide.' : kobgTrustErr(r.error));
   });
+})();
+
+// Giveaway « Tirage au sort RB10 » (config: GIVEAWAY at the top of this file): top bar with a live countdown,
+// « Tirage au sort » sections ([data-gw], homepage + gants), « 1 achat = 1 chance » notes, the merci DM block.
+// Nothing shows once GIVEAWAY.end is past; a page left open hides it all when the countdown reaches 0.
+(() => {
+  document.querySelectorAll('[data-gw-draw]').forEach((el) => { el.textContent = kobgGwDraw(); });
+  const root = document.documentElement;
+  const off = () => {
+    root.classList.remove('gw-on', 'gw-bar-on');
+    document.querySelectorAll('[data-gw], #gwMerci').forEach((el) => { el.hidden = true; });
+    document.querySelectorAll('#gwBar, .gw-chance').forEach((el) => el.remove());
+  };
+  if (!kobgGwOn()) { off(); return; }
+  root.classList.add('gw-on');
+  document.querySelectorAll('[data-gw]').forEach((el) => { el.hidden = false; });
+  const IG_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor"/></svg>';
+  const GIFT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9.5H4zM3 7.5h18V11H3zM12 7.5v13M12 7.5S10.8 3.5 8.3 3.5a2 2 0 0 0 0 4M12 7.5s1.2-4 3.7-4a2 2 0 0 1 0 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+
+  // ---- top bar (closable; closed = hidden for 3 days on this browser) ----
+  let closedAt = 0;
+  try { closedAt = +localStorage.getItem(GIVEAWAY.barKey) || 0; } catch (err) { /* storage blocked */ }
+  if (!(Date.now() - closedAt < 3 * 864e5) && !document.body.classList.contains('page-404') && !document.body.classList.contains('page-catalog')) {
+    const here = document.getElementById('tirage');
+    const bar = document.createElement('div');
+    bar.className = 'gw-bar';
+    bar.id = 'gwBar';
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'Tirage au sort en cours');
+    bar.innerHTML = `
+      <a class="gw-bar-link" href="${here ? '#tirage' : '/#tirage'}">
+        <span class="gw-bar-tag">${GIFT}<span>Tirage au sort</span></span>
+        <span class="gw-bar-txt"><strong>5 paires de RB10<span class="gw-bar-wide"> Intelli-Shock</span></strong> à gagner<span class="gw-bar-wide"> · 1 achat = 1 chance</span></span>
+        <span class="gw-bar-cd"><span class="gw-bar-wide">Fin dans </span><span data-gw-cd aria-hidden="true">${kobgGwLeft()}</span></span>
+        <span class="sr-only">Participation jusqu’au 31 décembre 2026 à 23 h 59, heure du Maroc. Voir comment participer.</span>
+      </a>
+      <button type="button" class="gw-bar-x" aria-label="Fermer le bandeau du tirage au sort"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>`;
+    document.body.prepend(bar);
+    root.classList.add('gw-bar-on');
+    bar.querySelector('.gw-bar-x').addEventListener('click', () => {
+      try { localStorage.setItem(GIVEAWAY.barKey, String(Date.now())); } catch (err) { /* storage blocked */ }
+      bar.remove();
+      root.classList.remove('gw-bar-on');
+    });
+  }
+
+  // ---- « 1 achat = 1 chance »: product page (under add to cart), cart drawer, commande ----
+  const chance = (extra) => {
+    const p = document.createElement('p');
+    p.className = 'gw-chance' + (extra ? ' ' + extra : '');
+    p.innerHTML = `${GIFT}<span><strong>1 achat = 1 chance</strong> de gagner une paire de RB10 Intelli-Shock · <a href="${GIVEAWAY.rules}">Règlement</a></span>`;
+    return p;
+  };
+  // product page: under « Commander maintenant » / « Ajouter au panier » (last item of .pp-form; order 4 on phones = right under the CTA)
+  const ppAt = document.querySelector('.pp-buy .pp-buy-now-sub') || document.querySelector('.pp-buy .pp-actions');
+  if (ppAt) ppAt.after(chance('gw-chance--pp'));
+  const cartCheckout = document.getElementById('cartCheckout');
+  if (cartCheckout) cartCheckout.before(chance('gw-chance--cart'));
+  const codDue = document.querySelector('[data-cod="checkout"] .cod-due');
+  if (codDue) codDue.after(chance('gw-chance--co'));
+
+  // ---- merci: copy the message, open the Instagram DM (Meta Pixel custom event GiveawayDMClick) ----
+  const box = document.getElementById('gwMerci');
+  if (box) {
+    const msg = () => (document.getElementById('gwMsg') || {}).textContent || "J'ai acheté ✅";
+    const ok = document.getElementById('gwCopyOk');
+    const copy = async () => {
+      const t = msg();
+      try { await navigator.clipboard.writeText(t); return true; } catch (err) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+          document.body.appendChild(ta); ta.select();
+          const done = document.execCommand('copy'); ta.remove(); return done;
+        } catch (e) { return false; }
+      }
+    };
+    const say = (t) => { if (ok) { ok.textContent = t; ok.hidden = false; } };
+    const copyBtn = document.getElementById('gwCopy');
+    if (copyBtn) copyBtn.addEventListener('click', async () => {
+      const done = await copy();
+      say(done ? 'Message copié ✓ Collez-le dans la conversation Instagram.' : 'Copie impossible : recopiez le message ci-dessus.');
+      if (done) { copyBtn.classList.add('is-done'); copyBtn.querySelector('span').textContent = 'Message copié'; }
+    });
+    const dm = document.getElementById('gwDm');
+    if (dm) {
+      dm.href = GIVEAWAY.dm;
+      dm.addEventListener('click', () => {
+        copy().then((done) => { if (done) say('Message copié ✓ Collez-le dans la conversation Instagram.'); });
+        try { if (window.kobgPxLoad) window.kobgPxLoad(); } catch (err) { /* ignore */ }
+        const id = box.dataset.order || '';
+        kobgPxCustom('GiveawayDMClick', id ? { order_id: id, content_name: 'Tirage RB10 Intelli-Shock' } : { content_name: 'Tirage RB10 Intelli-Shock' });
+      });
+    }
+  }
+
+  // ---- live countdowns; everything goes when the end is reached ----
+  const tick = () => {
+    if (!kobgGwOn()) { off(); clearInterval(timer); return; }
+    const left = kobgGwLeft();
+    document.querySelectorAll('[data-gw-cd]').forEach((el) => { if (el.textContent !== left) el.textContent = left; });
+  };
+  const timer = setInterval(tick, 1000);
+  tick();
 })();

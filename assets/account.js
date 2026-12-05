@@ -309,7 +309,7 @@
         <p class="acct-order-id"><span>N°</span> <strong>${e(o.id)}</strong></p>
         <p class="acct-badge acct-badge--${st[2]}">${e(st[0])}</p>
       </div>
-      <p class="acct-order-meta">${e(o.recu)} · ${e(plural(+o.nb || 0, 'article'))}${o.promo === 'ROUE' ? ' · Roue de la chance' : o.promo ? ` · code ${e(o.promo)}` : ''}</p>
+      <p class="acct-order-meta">${e(o.recu)} · ${e(plural(+o.nb || 0, 'article'))}${o.promo ? ' · remise appliquée' : ''}</p>
       <ul class="acct-order-items">${items}</ul>
       ${steps}
       ${+o.points || +o.pointsEarned ? `<p class="acct-order-pts">${+o.points ? `<span>Points utilisés : -${A.formatDH(+o.points)}</span>` : ''}${+o.pointsEarned > 0 ? `<span class="is-plus">Points gagnés : +${A.formatDH(+o.pointsEarned)}</span>` : ''}</p>` : ''}
