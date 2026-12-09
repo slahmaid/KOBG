@@ -3,7 +3,7 @@
    (photo, title, price, Commander). Out-of-stock colours (no price, inStock false, or no size left) are never listed.
    Commander opens the order sheet: 1 product (photos, colours, sizes, quantity, key info) -> 2 order form (the SAME
    form, rules and order server as commande, wired by script.js through window.KOBG_CG) -> 3 thank-you receipt with the
-   Instagram giveaway step. Data: window.KOBG_SEARCH (prices, sizes, stock) and window.KOBG_CATALOG_DATA
+   automatic giveaway entry confirm. Data: window.KOBG_SEARCH (prices, sizes, stock) and window.KOBG_CATALOG_DATA
    (assets/catalog-data.js: product page photos and key info, built by _ops/build-catalog-data.js).
    Load BEFORE script.min.js (script.js reads window.KOBG_CG at load). Same-origin file: the CSP forbids inline scripts. */
 (function () {

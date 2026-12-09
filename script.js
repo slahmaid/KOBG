@@ -42,16 +42,14 @@ const LOYALTY = { step: 1500, reward: 50 };
 
 // =========================================================
 // GIVEAWAY « Tirage au sort RB10 Intelli-Shock » (December 2026) — edit only this block.
-// Every giveaway element (top bar with countdown, the « Tirage au sort » sections of the homepage and /gants, the
-// « 1 achat = 1 chance » notes near add-to-cart / in the cart / on commande, the Instagram DM block of merci) is shown
-// only BEFORE `end`, and hides by itself once it is past, also on a page left open. The rules page
-// (reglement-tirage-rb10.html) stays online as the reference.
+// Entry is automatic on any order placed before `end` (1 achat = 1 chance). UI (top bar, homepage /gants
+// sections, « 1 achat = 1 chance » notes, merci confirmation) shows only BEFORE `end` and hides itself after.
+// Instagram is optional (follow the live draw). Rules: reglement-tirage-rb10.html.
 const GIVEAWAY = {
   end: '2026-12-31T23:59:00+01:00',              // end of entries: 31/12/2026 23:59, Morocco time (Africa/Casablanca, UTC+1)
   // TODO: the draw date is not decided yet. Once it is, write it here in French (e.g. '3 janvier 2027 à 21 h'):
   // every « tirage » text of the site (sections, merci, rules page) then shows it. Empty = « après le 31 décembre ».
   drawDate: '',
-  dm: 'https://ig.me/m/knockoutboxing.gear',      // opens the Instagram app's DM on phones
   ig: 'https://instagram.com/knockoutboxing.gear',
   handle: '@knockoutboxing.gear',
   rules: 'reglement-tirage-rb10',
@@ -67,16 +65,15 @@ function kobgGwLeft() {
   const d = Math.floor(s / 86400), h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60;
   return `${d ? `${d}j ` : ''}${p(h)}h ${p(m)}m ${p(s % 60)}s`;
 }
-// merci: the DM message carries the order number when the page has one
+// merci: confirm automatic entry; show order number as the participation reference
 function kobgGwMerci(orderId) {
   const box = document.getElementById('gwMerci');
   if (!box) return;
   box.dataset.order = orderId || '';
-  const msg = `J'ai acheté ✅${orderId ? ` Commande n° ${orderId}` : ''}`;
-  const out = document.getElementById('gwMsg');
-  if (out) out.textContent = msg;
-  const hint = document.getElementById('gwMsgHint');
-  if (hint) hint.hidden = !!orderId;
+  const wrap = document.getElementById('gwMerciIdWrap');
+  const out = document.getElementById('gwMerciId');
+  if (out) out.textContent = orderId || '';
+  if (wrap) wrap.hidden = !orderId;
   box.hidden = !kobgGwOn();
 }
 
@@ -2986,9 +2983,8 @@ const kobgEsc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ 
   });
 })();
 
-// Giveaway « Tirage au sort RB10 » (config: GIVEAWAY at the top of this file): top bar with a live countdown,
-// « Tirage au sort » sections ([data-gw], homepage + gants), « 1 achat = 1 chance » notes, the merci DM block.
-// Nothing shows once GIVEAWAY.end is past; a page left open hides it all when the countdown reaches 0.
+// Giveaway « Tirage au sort RB10 » (config: GIVEAWAY): top bar, sections, chance notes, merci auto-entry confirm.
+// Entry = any order before GIVEAWAY.end (verified as Livrée in the orders sheet). Instagram follow is optional.
 (() => {
   document.querySelectorAll('[data-gw-draw]').forEach((el) => { el.textContent = kobgGwDraw(); });
   const root = document.documentElement;
@@ -3000,7 +2996,6 @@ const kobgEsc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ 
   if (!kobgGwOn()) { off(); return; }
   root.classList.add('gw-on');
   document.querySelectorAll('[data-gw]').forEach((el) => { el.hidden = false; });
-  const IG_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor"/></svg>';
   const GIFT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9.5H4zM3 7.5h18V11H3zM12 7.5v13M12 7.5S10.8 3.5 8.3 3.5a2 2 0 0 0 0 4M12 7.5s1.2-4 3.7-4a2 2 0 0 1 0 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 
   // ---- top bar (closable; closed = hidden for 3 days on this browser) ----
@@ -3018,7 +3013,7 @@ const kobgEsc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ 
         <span class="gw-bar-tag">${GIFT}<span>Tirage au sort</span></span>
         <span class="gw-bar-txt"><strong>5 paires de RB10<span class="gw-bar-wide"> Intelli-Shock</span></strong> à gagner<span class="gw-bar-wide"> · 1 achat = 1 chance</span></span>
         <span class="gw-bar-cd"><span class="gw-bar-wide">Fin dans </span><span data-gw-cd aria-hidden="true">${kobgGwLeft()}</span></span>
-        <span class="sr-only">Participation jusqu’au 31 décembre 2026 à 23 h 59, heure du Maroc. Voir comment participer.</span>
+        <span class="sr-only">Participation automatique à chaque commande jusqu’au 31 décembre 2026 à 23 h 59, heure du Maroc.</span>
       </a>
       <button type="button" class="gw-bar-x" aria-label="Fermer le bandeau du tirage au sort"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>`;
     document.body.prepend(bar);
@@ -3034,10 +3029,9 @@ const kobgEsc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ 
   const chance = (extra) => {
     const p = document.createElement('p');
     p.className = 'gw-chance' + (extra ? ' ' + extra : '');
-    p.innerHTML = `${GIFT}<span><strong>1 achat = 1 chance</strong> de gagner une paire de RB10 Intelli-Shock · <a href="${GIVEAWAY.rules}">Règlement</a></span>`;
+    p.innerHTML = `${GIFT}<span><strong>1 achat = 1 chance</strong> — inscription automatique · <a href="${GIVEAWAY.rules}">Règlement</a></span>`;
     return p;
   };
-  // product page: under « Commander maintenant » / « Ajouter au panier » (last item of .pp-form; order 4 on phones = right under the CTA)
   const ppAt = document.querySelector('.pp-buy .pp-buy-now-sub') || document.querySelector('.pp-buy .pp-actions');
   if (ppAt) ppAt.after(chance('gw-chance--pp'));
   const cartCheckout = document.getElementById('cartCheckout');
@@ -3045,37 +3039,16 @@ const kobgEsc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ 
   const codDue = document.querySelector('[data-cod="checkout"] .cod-due');
   if (codDue) codDue.after(chance('gw-chance--co'));
 
-  // ---- merci: copy the message, open the Instagram DM (Meta Pixel custom event GiveawayDMClick) ----
+  // ---- merci: optional Instagram follow for the live draw (Meta Pixel GiveawayFollowClick) ----
   const box = document.getElementById('gwMerci');
   if (box) {
-    const msg = () => (document.getElementById('gwMsg') || {}).textContent || "J'ai acheté ✅";
-    const ok = document.getElementById('gwCopyOk');
-    const copy = async () => {
-      const t = msg();
-      try { await navigator.clipboard.writeText(t); return true; } catch (err) {
-        try {
-          const ta = document.createElement('textarea');
-          ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
-          document.body.appendChild(ta); ta.select();
-          const done = document.execCommand('copy'); ta.remove(); return done;
-        } catch (e) { return false; }
-      }
-    };
-    const say = (t) => { if (ok) { ok.textContent = t; ok.hidden = false; } };
-    const copyBtn = document.getElementById('gwCopy');
-    if (copyBtn) copyBtn.addEventListener('click', async () => {
-      const done = await copy();
-      say(done ? 'Message copié ✓ Collez-le dans la conversation Instagram.' : 'Copie impossible : recopiez le message ci-dessus.');
-      if (done) { copyBtn.classList.add('is-done'); copyBtn.querySelector('span').textContent = 'Message copié'; }
-    });
-    const dm = document.getElementById('gwDm');
-    if (dm) {
-      dm.href = GIVEAWAY.dm;
-      dm.addEventListener('click', () => {
-        copy().then((done) => { if (done) say('Message copié ✓ Collez-le dans la conversation Instagram.'); });
+    const follow = document.getElementById('gwDm');
+    if (follow) {
+      follow.href = GIVEAWAY.ig;
+      follow.addEventListener('click', () => {
         try { if (window.kobgPxLoad) window.kobgPxLoad(); } catch (err) { /* ignore */ }
         const id = box.dataset.order || '';
-        kobgPxCustom('GiveawayDMClick', id ? { order_id: id, content_name: 'Tirage RB10 Intelli-Shock' } : { content_name: 'Tirage RB10 Intelli-Shock' });
+        kobgPxCustom('GiveawayFollowClick', id ? { order_id: id, content_name: 'Tirage RB10 Intelli-Shock' } : { content_name: 'Tirage RB10 Intelli-Shock' });
       });
     }
   }

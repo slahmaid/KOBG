@@ -99,14 +99,13 @@ The admin has two tabs at the top: **Commandes** (unchanged) and **Clients**. Th
 
 ### Giveaway « Tirage au sort RB10 Intelli-Shock » (December 2026)
 
-5 pairs of Rival RB10 Intelli-Shock bag gloves, 5 winners. Entry: any order on the site (1 achat = 1 chance), then « J'ai acheté » + the order number by Instagram DM to @knockoutboxing.gear. Ends **31/12/2026 23:59 Morocco time**. Rules page: `reglement-tirage-rb10.html` (footer of every page, legal pages' menu, sitemap).
+5 pairs of Rival RB10 Intelli-Shock bag gloves, 5 winners. **Entry is automatic:** any order on the site during the period = 1 chance (no Instagram DM required). Ends **31/12/2026 23:59 Morocco time**. Rules page: `reglement-tirage-rb10.html`.
 
-- **One config block:** `GIVEAWAY` near the top of `script.js` (end date, Instagram links, rules page, draw date). Then run `node _ops/build-min.js`.
-- **Draw date (TODO):** `GIVEAWAY.drawDate` is empty, so every text says « après le 31 décembre, en direct sur Instagram ». Once the date is decided, write it in French (e.g. `'3 janvier 2027 à 21 h'`) and rebuild: the sections, the merci block and the rules page (article 7) show it.
-- **What shows (only before the end date; it all hides by itself after, even on a page left open):** a closable black top bar with a live countdown (closed = hidden 3 days on that browser), a « Tirage au sort » section on the homepage (after the marquee) and on `/gants` (the ad landing page, after the hero), a « 1 achat = 1 chance » note under the order buttons of product pages, in the cart and on `commande`, and on `merci` an Instagram DM block: the message « J'ai acheté ✅ Commande n° KOBG-… », a « Copier le message » button and « Envoyer le message sur Instagram » (`https://ig.me/m/knockoutboxing.gear`, opens the app on phones; it also copies the message, since Instagram links can't pre-fill text).
-- **Meta Pixel:** a click on the DM button sends the custom event `GiveawayDMClick` (`order_id` = the order number). The Purchase event is unchanged.
-- **The rules page stays online after the end date** (it is the reference for the draw).
-- **Checking the entries:** only valid, confirmed and **delivered** orders count: compare the order numbers received by DM with the « Commandes » sheet / `admin.html` (status « Livrée »).
+- **One config block:** `GIVEAWAY` near the top of `script.js` (end date, Instagram profile link, rules page, draw date). Then run `node _ops/build-min.js`.
+- **Draw date (TODO):** `GIVEAWAY.drawDate` is empty, so every text says « après le 31 décembre, en direct sur Instagram ». Once decided, write it in French (e.g. `'3 janvier 2027 à 21 h'`) and rebuild.
+- **What shows (only before the end date):** closable top bar with countdown, « Tirage au sort » sections on the homepage and `/gants`, « 1 achat = 1 chance — inscription automatique » notes near order CTAs, and on `merci` / `/catalog` a confirmation that the order is entered (optional « Suivre le tirage sur Instagram »).
+- **Meta Pixel:** optional follow click sends `GiveawayFollowClick` (`order_id`). Purchase is unchanged.
+- **Checking the entries:** only valid, confirmed and **Livrée** orders in the « Commandes » sheet / `admin.html` participate.
 
 The former « Roue de la chance » game was removed entirely (front end, `reglement-jeu.html`, admin « Roue » tab and the Apps Script actions). The **Roue** tab of the Google Sheet is no longer read or written: keep it as an archive or delete it. Script properties `WHEEL_SECRET` and `WHEEL_STATS` can be deleted.
 
@@ -149,7 +148,7 @@ Also:
 
 - **Prices, sizes, products:** the backend reads them from `assets/search-index.js` on the live site (cached 10 min). Update that file whenever product cards change — nothing to edit in the script.
 - **A product without a price:** `price: 0` in the index means "not on sale". The server refuses it, the cart drops it, and its cards and page show « Prix bientôt disponible » (`.price-soon`), with no `offers` in its JSON-LD. The three RB1 Ultra colours are in this state: to put one on sale, set its price in the index, on its cards (`data-price`, `.product-price`) and on its page (`.pp-price`, `#ppAdd`, JSON-LD).
-- **A new product:** add its card to `recherche.html` too (with `data-pid="<id>"`), otherwise the header search finds it but the results page does not. Every product in the index needs a card there.
+- **A new product:** add the object to `assets/search-index.js`, then `node _ops/scaffold-product.js <url-slug>` to clone a sibling PDP (review gallery / swatches / JSON-LD). Add its card to category pages and `recherche.html` (`data-pid="<id>"`). Run `node _ops/check-catalog.js` to verify every index URL has a `pp-page` HTML file.
 - **Giveaway:** `GIVEAWAY` in `script.js` (dates, links, draw date) and the texts of `reglement-tirage-rb10.html` must say the same thing.
 - **Promo codes (none since the 10 % KOBG26 code was removed; `PROMO_CODES = {}` in the `.gs`, nothing in `script.js`), delivery fee (currently 0 = free delivery), free-delivery threshold:** set in **both** the CONFIG block of `script.js` and the CONFIG block of `order-apps-script.gs` (then redeploy, step 1.6).
 - **Moving to a custom domain** (recommended, see below): update `SITE_URL` in the `.gs` (also used in password-reset e-mails), the canonical/OG URLs in every page, `sitemap.xml` and `robots.txt`.

@@ -856,13 +856,14 @@ img[src*="kobg-mark"] { object-fit: contain; }
 .carousel:focus-visible { outline-offset: -2px; }
 
 .product {
-  --btn: clamp(46px, 3.6vw, 58px);
-  --notch: calc(var(--btn) + var(--g));
+  --btn: clamp(44px, 3.4vw, 54px);
+  --notch: calc(var(--btn) + 10px);
   --pad: calc(var(--g) * .9);
   position: relative;
   display: flex;
   flex-direction: column;
   padding: var(--pad);
+  padding-bottom: calc(var(--pad) + 6px);
   background: var(--panel);
   border-radius: var(--r);
   overflow: hidden;
@@ -906,7 +907,7 @@ img[src*="kobg-mark"] { object-fit: contain; }
   display: flex;
   flex-direction: column;
   gap: 7px;
-  padding: 16px calc(var(--notch) - var(--pad) + 8px) 4px 6px;
+  padding: 16px calc(var(--btn) + 14px) 4px 6px;
 }
 .product-name {
   font-size: clamp(19px, 1.7vw, 26px);
@@ -937,32 +938,40 @@ img[src*="kobg-mark"] { object-fit: contain; }
 .product-price { margin-top: auto; padding-top: 4px; display: flex; align-items: baseline; gap: 10px; }
 .product-price strong { font-size: clamp(19px, 1.6vw, 24px); font-weight: 800; font-variation-settings: "wdth" 84; white-space: nowrap; }
 
-/* bottom-right notch with the add button, same cut-out as the hero panels */
+/* Add-to-cart: plain circle on the card corner (no decorative L-cut / fillets) */
 .notch--card {
-  right: 0; bottom: 0;
-  width: var(--notch);
-  height: var(--notch);
-  border-top-left-radius: calc(var(--notch) * .62);
+  right: var(--pad);
+  bottom: var(--pad);
+  width: var(--btn);
+  height: var(--btn);
+  background: transparent;
+  pointer-events: none;
+  z-index: 2;
 }
-.fillet--card-a { right: 0;             bottom: var(--notch); }
-.fillet--card-b { right: var(--notch);  bottom: 0; }
+.fillet--card-a,
+.fillet--card-b { display: none; }
 .product-add {
   position: absolute;
-  right: 0; bottom: 0;
+  inset: 0;
   width: var(--btn);
   height: var(--btn);
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--panel);
-  transition: background-color .25s ease, transform .2s ease;
+  pointer-events: auto;
+  background: var(--black);
+  color: var(--white);
+  transition: background-color .25s ease, transform .2s ease, color .25s ease;
 }
 .product-add svg { grid-area: 1 / 1; width: 40%; height: 40%; transition: transform .35s ease, opacity .25s ease; }
 .product-add .i-check { opacity: 0; transform: scale(.4); }
 .product-add:active { transform: scale(.92); }
-.product-add.is-added { background: var(--black); color: var(--white); }
+.product-add.is-added { background: var(--accent); color: var(--white); }
 .product-add.is-added .i-plus { opacity: 0; transform: rotate(90deg) scale(.4); }
 .product-add.is-added .i-check { opacity: 1; transform: none; animation: pop .45s ease; }
+@media (hover: hover) and (pointer: fine) {
+  .product-add:hover { background: var(--accent); }
+}
 
 .carousel-progress {
   position: relative;
@@ -2317,8 +2326,11 @@ body.cart-open { overflow: hidden; }
 .footer-social-link svg { width: 17px; height: 17px; }
 .site-footer .footer-social-link:hover { background: var(--accent); transform: translateY(-2px); }
 
-/* perks: the red accent tile, compact */
+/* Trust perks live in .kt / hero; footer strip was redundant — keep markup inert */
 .footer-tile--perks {
+  display: none !important;
+}
+.footer-tile--perks-legacy {
   grid-column: 2 / 5; grid-row: 2;
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 14px;
   padding-block: clamp(12px, 1.2vw, 18px);
@@ -5482,7 +5494,7 @@ html.gw-bar-on { --announce-core: 38px; }
 .gw-chance--cart { margin: 4px 0 2px; }
 .gw-chance--co { margin-top: 2px; }
 
-/* merci: Instagram DM step */
+/* merci: auto-entry confirmation (+ optional Instagram follow) */
 .gw-merci {
   display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px 28px; align-items: center;
   padding: var(--pad-card); border-radius: var(--r); background: var(--black); color: rgba(255,255,255,.8);
@@ -5491,7 +5503,10 @@ html.gw-bar-on { --announce-core: 38px; }
 .gw-merci-txt { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; }
 .gw-merci-h { font-size: clamp(28px, 3.2vw, 52px); font-weight: 800; font-variation-settings: "wdth" 78; text-transform: uppercase; line-height: .92; color: var(--white); }
 .gw-merci strong { color: var(--white); }
-.gw-merci-act { display: grid; gap: 10px; min-width: 0; }
+.gw-merci-id { margin: 0; font-size: 14px; font-weight: 700; color: #cfcfcf; }
+.gw-merci-id[hidden] { display: none; }
+.gw-merci-act { display: grid; gap: 10px; min-width: 0; align-content: center; }
+.gw-dm-opt { font-weight: 600; text-transform: none; letter-spacing: 0; opacity: .85; }
 .gw-msg { display: grid; gap: 8px; padding: 14px; border-radius: calc(var(--r) * .6); background: #161616; }
 .gw-msg-l { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: #9a9a9a; }
 .gw-msg-txt { font-size: 18px; font-weight: 800; color: var(--white); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
