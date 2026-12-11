@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://connect.facebook.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.facebook.com; font-src 'self'; media-src 'self'; connect-src 'self' https://www.facebook.com https://connect.facebook.net https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://connect.facebook.net 'sha256-7EvOVz+2kB0so0hEycqKnkAWVGKwsLyaT/Fl726zrIE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.facebook.com https://connect.facebook.net; font-src 'self'; media-src 'self'; connect-src 'self' https://www.facebook.com https://connect.facebook.net https://script.google.com https://script.googleusercontent.com https://*.a.run.app https://*.on.aws; manifest-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mentions légales — Knockout Boxing Gear</title>
@@ -28,16 +28,16 @@
   <meta name="twitter:description" content="Mentions légales de Knockout Boxing Gear, distributeur officiel Rival au Maroc : coordonnées, service client et réseaux sociaux.">
   <meta name="twitter:image" content="https://knockoutboxinggear.com/assets/og-image.jpg">
   <!-- seo:end -->
+  <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.min.css?v=e5b3303fdb">
-  <!-- Meta Pixel Code -->
-  <noscript><img alt="Meta Pixel" height="1" width="1" style="display:none"
-  src="https://www.facebook.com/tr?id=1671515294502023&ev=PageView&noscript=1"
-  /></noscript>
-  <!-- End Meta Pixel Code -->
+  <link rel="stylesheet" href="styles.info.min.css?v=aa6af73489">
 </head>
 <body class="legal-page subpage">
+  <noscript><img alt="Meta Pixel" height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1671515294502023&amp;ev=PageView&amp;noscript=1"></noscript>
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <div class="gw-bar" id="gwBar" role="region" aria-label="Tirage au sort en cours"><a class="gw-bar-link" href="/#tirage"><span class="gw-bar-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9.5H4zM3 7.5h18V11H3zM12 7.5v13M12 7.5S10.8 3.5 8.3 3.5a2 2 0 0 0 0 4M12 7.5s1.2-4 3.7-4a2 2 0 0 1 0 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Tirage au sort</span></span><span class="gw-bar-txt"><strong>5 paires de RB10<span class="gw-bar-wide"> Intelli-Shock</span></strong> à gagner<span class="gw-bar-wide"> · 1 achat = 1 chance</span></span><span class="gw-bar-cd"><span class="gw-bar-wide">Fin dans </span><span data-gw-cd aria-hidden="true"></span></span><span class="sr-only">Participation automatique à chaque commande jusqu’au 31 décembre 2026 à 23 h 59, heure du Maroc.</span></a><button type="button" class="gw-bar-x" aria-label="Fermer le bandeau du tirage au sort"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+  <script>(function(){var d=document.documentElement,b=document.getElementById('gwBar'),e=Date.parse('2026-12-31T23:59:00+01:00'),n=Date.now(),c=0;try{c=+localStorage.getItem('kobg-gw-bar-v1')||0}catch(x){}if(n<e){d.classList.add('gw-on');if(!(n-c<2592e5)){d.classList.add('gw-bar-on');var s=Math.floor((e-n)/1e3),p=function(v){return(v<10?'0':'')+v},D=Math.floor(s/86400),t=b&&b.querySelector('[data-gw-cd]');if(t)t.textContent=(D?D+'j ':'')+p(Math.floor(s/3600)%24)+'h '+p(Math.floor(s/60)%60)+'m '+p(s%60)+'s';return}}if(b)b.remove()})();</script>
   <!-- Legal page: legal notice (mentions légales), in this site's design -->
 <header class="header">
       <button class="burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mainNav">
@@ -92,14 +92,14 @@
         </div>
       </div>
     </header>
-  <div class="legal-wrap" id="main">
+  <main class="legal-wrap" id="main" tabindex="-1">
     <section class="legal-hero">
       <p class="legal-tag"><span class="legal-dot" aria-hidden="true"></span>Informations légales</p>
       <h1 class="legal-h">Mentions légales</h1>
       <p class="legal-sub">Éditeur, hébergeur et coordonnées de Knockout Boxing Gear.</p>
       <nav aria-label="Pages légales"><ul class="legal-nav"><li><a href="mentions-legales" aria-current="page">Mentions légales</a></li><li><a href="cgv">CGV</a></li><li><a href="confidentialite">Confidentialité</a></li><li><a href="reglement-tirage-rb10">Règlement du tirage</a></li></ul></nav>
     </section>
-    <main class="legal-body">
+    <div class="legal-body">
       <nav class="legal-toc" aria-label="Sommaire"><ol><li><a href="#editeur-du-site">Éditeur du site</a></li><li><a href="#hebergement">Hébergement</a></li><li><a href="#traitement-des-donnees-personnelles">Traitement des données personnelles</a></li><li><a href="#propriete-intellectuelle">Propriété intellectuelle</a></li><li><a href="#service-client">Service client</a></li><li><a href="#reseaux-sociaux">Réseaux sociaux</a></li><li><a href="#autres-informations">Autres informations</a></li></ol></nav>
       <div class="legal-text">
 <p>Dernière mise à jour&nbsp;: 2 novembre 2026</p>
@@ -142,8 +142,8 @@
 <li><a href="confidentialite">Politique de confidentialité</a></li>
 </ul>
       </div>
-    </main>
-  </div>
+    </div>
+  </main>
 
   <footer class="site-footer" id="footer">
     <div class="footer-grid">
@@ -235,7 +235,7 @@
   </footer>
   <!-- ============ CART DRAWER (client-side, saved in localStorage; "Acheter maintenant" -> commande, cash on delivery) ============ -->
   <div class="cart-overlay" id="cartOverlay" aria-hidden="true"></div>
-  <aside class="cart" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle" inert>
+  <div class="cart" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle" inert>
     <div class="cart-head">
       <div>
         <p class="promo-tag"><span class="promo-dot" aria-hidden="true"></span><span id="cartHeadCount">0 article</span></p>
@@ -270,14 +270,14 @@
       </a>
       <button type="button" class="cart-continue" id="cartContinue">Continuer mes achats</button>
     </div>
-  </aside>
+  </div><!-- /#cartDrawer -->
 
   <div class="toast" id="toast" role="status" aria-live="polite">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span class="toast-txt"></span>
   </div>
-  <script src="/assets/meta-pixel.js"></script>
-  <script src="assets/search-index.js"></script>
-  <script src="script.min.js?v=8ccd5a4d4e"></script>
+  <script src="/assets/meta-pixel.js?v=9a37a29a55"></script>
+  <script src="assets/search-index.js?v=1501fa8e8e"></script>
+  <script src="script.min.js?v=599f883f38"></script>
 </body>
 </html>
