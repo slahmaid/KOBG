@@ -1,0 +1,37 @@
+---
+description: Force Superpowers delivery method on all KOBG build/debug work
+alwaysApply: true
+---
+
+# KOBG + Superpowers
+
+When this rule applies, follow **Superpowers** skills (not improvisation). Skills live in the Superpowers plugin (`/add-plugin superpowers` if missing).
+
+## Mandatory routing
+
+| Situation | Skill first |
+|-----------|-------------|
+| New feature, UX, copy system, ops automation, behavior change | `brainstorming` → design approval → `writing-plans` → execute |
+| Bug / wrong stock / checkout / Pixel / CSP / LCP regression | `systematic-debugging` |
+| Implementing an approved plan | `subagent-driven-development` or `executing-plans` |
+| Backend/catalog/money-adjacent scripts | `test-driven-development` |
+| About to say “done” / ready to push | `verification-before-completion` |
+| After review feedback | `receiving-code-review` |
+| Before merge/push of a branch of work | `requesting-code-review` then `finishing-a-development-branch` |
+
+Announce: `Using [skill] to [purpose]` then follow that skill’s checklist.
+
+## Hard gates (never skip)
+
+1. No implementation until design is approved (brainstorming hard-gate), except pure bugfix after root-cause.
+2. Do not claim complete without running the project’s real checks: `node _ops/dev-server.js` smoke and/or `node _ops/test-backend.js` when backend/cart touched; rebuild min after `styles.css` / `script.js`.
+3. Respect CEO-OS: founder owns money, stock, legal, distributor proof, ad spend. Propose `DR-###` instead of inventing claims.
+4. Homepage lead stays frozen unless a DR opens it.
+5. Specs/plans go under `docs/superpowers/` when the change is non-trivial.
+
+## Prefer existing KOBG artifacts
+
+- Specs: `docs/superpowers/specs/`
+- Plans: `docs/superpowers/plans/`
+- CEO pack: `_ops/ceo/`
+- Lead / claim limits: `_ops/lead-variants.md`
