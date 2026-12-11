@@ -32,7 +32,8 @@
   <!-- seo:end -->
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.min.css?v=9aad8d1132">
+  <link rel="preload" as="image" type="image/avif" href="assets/hero-loop-poster-m.avif" imagesrcset="assets/hero-loop-poster-m.avif 900w, assets/hero-loop-poster.avif 1600w" imagesizes="(max-width: 860px) and (orientation: portrait) 100vw, (max-width: 560px) 100vw, (max-aspect-ratio: 4/5) 100vw, 50vw" fetchpriority="high">
+  <link rel="stylesheet" href="styles.min.css?v=e5b3303fdb">
   <!-- Meta Pixel Code -->
   <noscript><img alt="Meta Pixel" height="1" width="1" style="display:none"
   src="https://www.facebook.com/tr?id=1671515294502023&ev=PageView&noscript=1"
@@ -100,7 +101,7 @@
     <main class="hero">
       <!-- Big feature panel -->
       <section class="panel panel--feature" style="--i: 0">
-        <video class="feature-video" poster="assets/hero-loop-poster.jpg" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"><source data-src="assets/hero-loop.webm" type="video/webm"><source data-src="assets/hero-loop.mp4" type="video/mp4"><img src="assets/hero-loop-poster.jpg" alt="Gants de boxe Rival à l’entraînement" aria-hidden="true" width="1600" height="670"></video>
+        <picture class="feature-poster"><source type="image/avif" srcset="assets/hero-loop-poster-m.avif 900w, assets/hero-loop-poster.avif 1600w" sizes="(max-width: 860px) and (orientation: portrait) 100vw, (max-width: 560px) 100vw, (max-aspect-ratio: 4/5) 100vw, 50vw"><img src="assets/hero-loop-poster-m.jpg" srcset="assets/hero-loop-poster-m.jpg 900w, assets/hero-loop-poster.jpg 1600w" sizes="(max-width: 860px) and (orientation: portrait) 100vw, (max-width: 560px) 100vw, (max-aspect-ratio: 4/5) 100vw, 50vw" alt="Gants de boxe Rival à l’entraînement" aria-hidden="true" width="1600" height="670" fetchpriority="high" decoding="async"></picture><video class="feature-video" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"><source data-src="assets/hero-loop.webm" type="video/webm"><source data-src="assets/hero-loop.mp4" type="video/mp4"></video>
         <div class="hero-lead-stack">
         <p class="headline headline--badge"><img class="hero-badge" src="assets/knockout-rival-badge.svg?v=4" alt="Knockout Rival" width="900" height="900"><span class="hero-badge-text">Distributeur officiel<br>Rival Boxing au Maroc</span></p>
         <h1 class="headline headline--lead">
@@ -121,7 +122,7 @@
       <!-- Bag gloves panel -->
       <section class="panel panel--tall panel--tall-white panel--tall-sac" style="--i: 1">
         <h2 class="panel-label"><span class="panel-label-kicker">Gants de</span><span class="panel-label-name">sac</span></h2>
-        <picture><source type="image/avif" srcset="assets/glove-rival-rb10-pair.avif"><img src="assets/glove-rival-rb10-pair.jpg" width="1000" height="1000" alt="Gants de sac Rival RB10 Intelli-Shock noirs" fetchpriority="high"></picture>
+        <picture><source type="image/avif" srcset="assets/glove-rival-rb10-pair-m.avif 750w, assets/glove-rival-rb10-pair.avif 1000w" sizes="(max-width: 560px) 50vw, (max-width: 860px) and (orientation: portrait) 50vw, (max-aspect-ratio: 4/5) 50vw, 25vw"><img src="assets/glove-rival-rb10-pair.jpg" srcset="assets/glove-rival-rb10-pair-m.jpg 750w, assets/glove-rival-rb10-pair.jpg 1000w" sizes="(max-width: 560px) 50vw, (max-width: 860px) and (orientation: portrait) 50vw, (max-aspect-ratio: 4/5) 50vw, 25vw" width="1000" height="1000" alt="Gants de sac Rival RB10 Intelli-Shock noirs" fetchpriority="low"></picture>
         <a href="gants#gants-de-sac" class="discover-btn" aria-label="Découvrir les gants de sac">
           Découvrir
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -131,7 +132,7 @@
       <!-- Sparring gloves panel -->
       <section class="panel panel--tall panel--tall-white panel--tall-spar" style="--i: 2">
         <h2 class="panel-label"><span class="panel-label-kicker">Gants de</span><span class="panel-label-name">sparring</span></h2>
-        <picture><source type="image/avif" srcset="assets/glove-rival-rs100-pair.avif"><img src="assets/glove-rival-rs100-pair.jpg" width="1000" height="1000" alt="Gants de sparring Rival RS100 blancs et or" fetchpriority="high"></picture>
+        <picture><source type="image/avif" srcset="assets/glove-rival-rs100-pair-m.avif 750w, assets/glove-rival-rs100-pair.avif 1000w" sizes="(max-width: 560px) 50vw, (max-width: 860px) and (orientation: portrait) 50vw, (max-aspect-ratio: 4/5) 50vw, 25vw"><img src="assets/glove-rival-rs100-pair.jpg" srcset="assets/glove-rival-rs100-pair-m.jpg 750w, assets/glove-rival-rs100-pair.jpg 1000w" sizes="(max-width: 560px) 50vw, (max-width: 860px) and (orientation: portrait) 50vw, (max-aspect-ratio: 4/5) 50vw, 25vw" width="1000" height="1000" alt="Gants de sparring Rival RS100 blancs et or" fetchpriority="low"></picture>
         <a href="gants#gants-de-sparring" class="discover-btn" aria-label="Découvrir les gants de sparring">
           Découvrir
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -155,7 +156,7 @@
         <p class="gw-fine">Seules les commandes valides, confirmées et livrées participent. Aucune démarche Instagram n’est requise pour participer. Ce tirage au sort n’est ni sponsorisé, ni soutenu, ni administré par Meta, Facebook ou Instagram, et n’y est pas associé.</p>
       </div>
       <div class="gw-media">
-        <picture><source type="image/avif" srcset="assets/glove-rival-rb10-pair.avif"><img src="assets/glove-rival-rb10-pair.jpg" width="1000" height="1000" alt="Paire de gants de sac Rival RB10 Intelli-Shock" loading="lazy" decoding="async"></picture>
+        <picture><source type="image/avif" srcset="assets/glove-rival-rb10-pair-m.avif 750w, assets/glove-rival-rb10-pair.avif 1000w" sizes="(max-width: 560px) 50vw, (max-width: 860px) and (orientation: portrait) 50vw, (max-aspect-ratio: 4/5) 50vw, 25vw"><img src="assets/glove-rival-rb10-pair.jpg" srcset="assets/glove-rival-rb10-pair-m.jpg 750w, assets/glove-rival-rb10-pair.jpg 1000w" sizes="(max-width: 560px) 50vw, (max-width: 860px) and (orientation: portrait) 50vw, (max-aspect-ratio: 4/5) 50vw, 25vw" width="1000" height="1000" alt="Paire de gants de sac Rival RB10 Intelli-Shock" loading="lazy" decoding="async"></picture>
         <span class="gw-badge" aria-hidden="true">×5<small>gagnants</small></span>
       </div>
     </div>
@@ -187,7 +188,7 @@
     <ul class="carousel" id="gloveTrack" tabindex="0" aria-label="Best-sellers : gants et protecteur corporel, 4 produits">
       <li class="product" style="--i: 0">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/gants-de-sparring-rival-rs11v-evolution-noir.avif"><img src="assets/p/gants-de-sparring-rival-rs11v-evolution-noir.jpg" alt="Gants de sparring Rival RS11V Evolution - Noir" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/gants-de-sparring-rival-rs11v-evolution-noir-m.avif 640w, assets/p/gants-de-sparring-rival-rs11v-evolution-noir.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/gants-de-sparring-rival-rs11v-evolution-noir.jpg" srcset="assets/p/gants-de-sparring-rival-rs11v-evolution-noir-m.jpg 640w, assets/p/gants-de-sparring-rival-rs11v-evolution-noir.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Gants de sparring Rival RS11V Evolution - Noir" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"><span class="tag">Best-seller Rival</span></div>
           <span class="product-idx" aria-hidden="true">01/04</span>
         </div>
@@ -209,7 +210,7 @@
       </li>
       <li class="product" style="--i: 1">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/gants-de-sparring-rival-rs100-professional-blanc.avif"><img src="assets/p/gants-de-sparring-rival-rs100-professional-blanc.jpg" alt="Gants de sparring Rival RS100 Professional - Blanc" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/gants-de-sparring-rival-rs100-professional-blanc-m.avif 640w, assets/p/gants-de-sparring-rival-rs100-professional-blanc.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/gants-de-sparring-rival-rs100-professional-blanc.jpg" srcset="assets/p/gants-de-sparring-rival-rs100-professional-blanc-m.jpg 640w, assets/p/gants-de-sparring-rival-rs100-professional-blanc.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Gants de sparring Rival RS100 Professional - Blanc" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"><span class="tag">À lacets</span></div>
           <span class="product-idx" aria-hidden="true">02/04</span>
         </div>
@@ -231,7 +232,7 @@
       </li>
       <li class="product" style="--i: 2">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/protecteur-corporel-rival-noir.avif"><img src="assets/p/protecteur-corporel-rival-noir.jpg" alt="Protecteur corporel Rival - Noir" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/protecteur-corporel-rival-noir-m.avif 640w, assets/p/protecteur-corporel-rival-noir.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/protecteur-corporel-rival-noir.jpg" srcset="assets/p/protecteur-corporel-rival-noir-m.jpg 640w, assets/p/protecteur-corporel-rival-noir.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Protecteur corporel Rival - Noir" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"></div>
           <span class="product-idx" aria-hidden="true">03/04</span>
         </div>
@@ -252,7 +253,7 @@
       </li>
       <li class="product" style="--i: 3">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/gants-de-sparring-rs1-pro-20e-anniversaire-rouge.avif"><img src="assets/p/gants-de-sparring-rs1-pro-20e-anniversaire-rouge.jpg" alt="Gants de sparring Rival RS1 Pro - 20e anniversaire - Rouge" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/gants-de-sparring-rs1-pro-20e-anniversaire-rouge-m.avif 640w, assets/p/gants-de-sparring-rs1-pro-20e-anniversaire-rouge.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/gants-de-sparring-rs1-pro-20e-anniversaire-rouge.jpg" srcset="assets/p/gants-de-sparring-rs1-pro-20e-anniversaire-rouge-m.jpg 640w, assets/p/gants-de-sparring-rs1-pro-20e-anniversaire-rouge.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Gants de sparring Rival RS1 Pro - 20e anniversaire - Rouge" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"><span class="tag">Édition limitée</span></div>
           <span class="product-idx" aria-hidden="true">04/04</span>
         </div>
@@ -339,7 +340,7 @@
     <ul class="carousel" id="bagTrack" tabindex="0" aria-label="Gants de sac, 5 produits">
       <li class="product" style="--i: 0">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/gants-de-sac-rival-rb10-intelli-shock-noir-bleu.avif"><img src="assets/p/gants-de-sac-rival-rb10-intelli-shock-noir-bleu.jpg" alt="Gants de sac Rival RB10 Intelli-Shock - Noir/Bleu" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/gants-de-sac-rival-rb10-intelli-shock-noir-bleu-m.avif 640w, assets/p/gants-de-sac-rival-rb10-intelli-shock-noir-bleu.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/gants-de-sac-rival-rb10-intelli-shock-noir-bleu.jpg" srcset="assets/p/gants-de-sac-rival-rb10-intelli-shock-noir-bleu-m.jpg 640w, assets/p/gants-de-sac-rival-rb10-intelli-shock-noir-bleu.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Gants de sac Rival RB10 Intelli-Shock - Noir/Bleu" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"><span class="tag">D3O</span></div>
           <span class="product-idx" aria-hidden="true">01/05</span>
         </div>
@@ -361,7 +362,7 @@
       </li>
       <li class="product" style="--i: 1">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/gants-de-sac-rival-rb10-intelli-shock-noir-or.avif"><img src="assets/p/gants-de-sac-rival-rb10-intelli-shock-noir-or.jpg" alt="Gants de sac Rival RB10 Intelli-Shock - Noir/Or" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/gants-de-sac-rival-rb10-intelli-shock-noir-or-m.avif 640w, assets/p/gants-de-sac-rival-rb10-intelli-shock-noir-or.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/gants-de-sac-rival-rb10-intelli-shock-noir-or.jpg" srcset="assets/p/gants-de-sac-rival-rb10-intelli-shock-noir-or-m.jpg 640w, assets/p/gants-de-sac-rival-rb10-intelli-shock-noir-or.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Gants de sac Rival RB10 Intelli-Shock - Noir/Or" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"><span class="tag">D3O</span></div>
           <span class="product-idx" aria-hidden="true">02/05</span>
         </div>
@@ -383,7 +384,7 @@
       </li>
       <li class="product" style="--i: 2">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/gants-de-sac-rival-rb10-intelli-shock-vert-noir.avif"><img src="assets/p/gants-de-sac-rival-rb10-intelli-shock-vert-noir.jpg" alt="Gants de sac Rival RB10 Intelli-Shock - Vert/Noir" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/gants-de-sac-rival-rb10-intelli-shock-vert-noir-m.avif 640w, assets/p/gants-de-sac-rival-rb10-intelli-shock-vert-noir.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/gants-de-sac-rival-rb10-intelli-shock-vert-noir.jpg" srcset="assets/p/gants-de-sac-rival-rb10-intelli-shock-vert-noir-m.jpg 640w, assets/p/gants-de-sac-rival-rb10-intelli-shock-vert-noir.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Gants de sac Rival RB10 Intelli-Shock - Vert/Noir" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"><span class="tag">D3O</span></div>
           <span class="product-idx" aria-hidden="true">03/05</span>
         </div>
@@ -405,7 +406,7 @@
       </li>
       <li class="product" style="--i: 3">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/gants-de-sac-rival-rb11-evolution-or.avif"><img src="assets/p/gants-de-sac-rival-rb11-evolution-or.jpg" alt="Gants de sac Rival RB11 Evolution - Or" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/gants-de-sac-rival-rb11-evolution-or-m.avif 640w, assets/p/gants-de-sac-rival-rb11-evolution-or.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/gants-de-sac-rival-rb11-evolution-or.jpg" srcset="assets/p/gants-de-sac-rival-rb11-evolution-or-m.jpg 640w, assets/p/gants-de-sac-rival-rb11-evolution-or.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Gants de sac Rival RB11 Evolution - Or" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"></div>
           <span class="product-idx" aria-hidden="true">04/05</span>
         </div>
@@ -427,7 +428,7 @@
       </li>
       <li class="product" style="--i: 4">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/gants-de-sac-rival-rb11-evolution-argent.avif"><img src="assets/p/gants-de-sac-rival-rb11-evolution-argent.jpg" alt="Gants de sac Rival RB11 Evolution - Argent" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/gants-de-sac-rival-rb11-evolution-argent-m.avif 640w, assets/p/gants-de-sac-rival-rb11-evolution-argent.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/gants-de-sac-rival-rb11-evolution-argent.jpg" srcset="assets/p/gants-de-sac-rival-rb11-evolution-argent-m.jpg 640w, assets/p/gants-de-sac-rival-rb11-evolution-argent.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Gants de sac Rival RB11 Evolution - Argent" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"></div>
           <span class="product-idx" aria-hidden="true">05/05</span>
         </div>
@@ -479,7 +480,7 @@
     <ul class="carousel" id="sparringTrack" tabindex="0" aria-label="Gants de sparring, 9 produits">
       <li class="product" style="--i: 0">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/gants-de-sparring-rs1-pro-20e-anniversaire-noir.avif"><img src="assets/p/gants-de-sparring-rs1-pro-20e-anniversaire-noir.jpg" alt="Gants de sparring Rival RS1 Pro - 20e anniversaire - Noir" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/gants-de-sparring-rs1-pro-20e-anniversaire-noir-m.avif 640w, assets/p/gants-de-sparring-rs1-pro-20e-anniversaire-noir.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/gants-de-sparring-rs1-pro-20e-anniversaire-noir.jpg" srcset="assets/p/gants-de-sparring-rs1-pro-20e-anniversaire-noir-m.jpg 640w, assets/p/gants-de-sparring-rs1-pro-20e-anniversaire-noir.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Gants de sparring Rival RS1 Pro - 20e anniversaire - Noir" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"><span class="tag">Édition limitée</span></div>
           <span class="product-idx" aria-hidden="true">01/09</span>
         </div>
@@ -501,7 +502,7 @@
       </li>
       <li class="product" style="--i: 1">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/gants-de-sparring-rs1-pro-20e-anniversaire-rouge.avif"><img src="assets/p/gants-de-sparring-rs1-pro-20e-anniversaire-rouge.jpg" alt="Gants de sparring Rival RS1 Pro - 20e anniversaire - Rouge" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/gants-de-sparring-rs1-pro-20e-anniversaire-rouge-m.avif 640w, assets/p/gants-de-sparring-rs1-pro-20e-anniversaire-rouge.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/gants-de-sparring-rs1-pro-20e-anniversaire-rouge.jpg" srcset="assets/p/gants-de-sparring-rs1-pro-20e-anniversaire-rouge-m.jpg 640w, assets/p/gants-de-sparring-rs1-pro-20e-anniversaire-rouge.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Gants de sparring Rival RS1 Pro - 20e anniversaire - Rouge" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"><span class="tag">Édition limitée</span></div>
           <span class="product-idx" aria-hidden="true">02/09</span>
         </div>
@@ -523,7 +524,7 @@
       </li>
       <li class="product" style="--i: 2">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/gants-de-sparring-rival-rs100-professional-noir.avif"><img src="assets/p/gants-de-sparring-rival-rs100-professional-noir.jpg" alt="Gants de sparring Rival RS100 Professional - Noir" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/gants-de-sparring-rival-rs100-professional-noir-m.avif 640w, assets/p/gants-de-sparring-rival-rs100-professional-noir.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/gants-de-sparring-rival-rs100-professional-noir.jpg" srcset="assets/p/gants-de-sparring-rival-rs100-professional-noir-m.jpg 640w, assets/p/gants-de-sparring-rival-rs100-professional-noir.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Gants de sparring Rival RS100 Professional - Noir" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"><span class="tag">À lacets</span></div>
           <span class="product-idx" aria-hidden="true">03/09</span>
         </div>
@@ -545,7 +546,7 @@
       </li>
       <li class="product" style="--i: 3">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/gants-de-sparring-rival-rs100-professional-blanc.avif"><img src="assets/p/gants-de-sparring-rival-rs100-professional-blanc.jpg" alt="Gants de sparring Rival RS100 Professional - Blanc" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/gants-de-sparring-rival-rs100-professional-blanc-m.avif 640w, assets/p/gants-de-sparring-rival-rs100-professional-blanc.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/gants-de-sparring-rival-rs100-professional-blanc.jpg" srcset="assets/p/gants-de-sparring-rival-rs100-professional-blanc-m.jpg 640w, assets/p/gants-de-sparring-rival-rs100-professional-blanc.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Gants de sparring Rival RS100 Professional - Blanc" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"><span class="tag">À lacets</span></div>
           <span class="product-idx" aria-hidden="true">04/09</span>
         </div>
@@ -567,7 +568,7 @@
       </li>
       <li class="product" style="--i: 4">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/gants-de-sparring-rival-rs100-professional-rouge.avif"><img src="assets/p/gants-de-sparring-rival-rs100-professional-rouge.jpg" alt="Gants de sparring Rival RS100 Professional - Rouge" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/gants-de-sparring-rival-rs100-professional-rouge-m.avif 640w, assets/p/gants-de-sparring-rival-rs100-professional-rouge.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/gants-de-sparring-rival-rs100-professional-rouge.jpg" srcset="assets/p/gants-de-sparring-rival-rs100-professional-rouge-m.jpg 640w, assets/p/gants-de-sparring-rival-rs100-professional-rouge.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Gants de sparring Rival RS100 Professional - Rouge" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"><span class="tag">À lacets</span></div>
           <span class="product-idx" aria-hidden="true">05/09</span>
         </div>
@@ -589,7 +590,7 @@
       </li>
       <li class="product" style="--i: 5">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/gants-de-sparring-rival-rs100-professional-bleu.avif"><img src="assets/p/gants-de-sparring-rival-rs100-professional-bleu.jpg" alt="Gants de sparring Rival RS100 Professional - Bleu" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/gants-de-sparring-rival-rs100-professional-bleu-m.avif 640w, assets/p/gants-de-sparring-rival-rs100-professional-bleu.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/gants-de-sparring-rival-rs100-professional-bleu.jpg" srcset="assets/p/gants-de-sparring-rival-rs100-professional-bleu-m.jpg 640w, assets/p/gants-de-sparring-rival-rs100-professional-bleu.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Gants de sparring Rival RS100 Professional - Bleu" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"><span class="tag">À lacets</span></div>
           <span class="product-idx" aria-hidden="true">06/09</span>
         </div>
@@ -611,7 +612,7 @@
       </li>
       <li class="product" style="--i: 6">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/gants-de-sparring-rival-rs100-professional-vert.avif"><img src="assets/p/gants-de-sparring-rival-rs100-professional-vert.jpg" alt="Gants de sparring Rival RS100 Professional - Vert" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/gants-de-sparring-rival-rs100-professional-vert-m.avif 640w, assets/p/gants-de-sparring-rival-rs100-professional-vert.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/gants-de-sparring-rival-rs100-professional-vert.jpg" srcset="assets/p/gants-de-sparring-rival-rs100-professional-vert-m.jpg 640w, assets/p/gants-de-sparring-rival-rs100-professional-vert.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Gants de sparring Rival RS100 Professional - Vert" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"><span class="tag">À lacets</span></div>
           <span class="product-idx" aria-hidden="true">07/09</span>
         </div>
@@ -633,7 +634,7 @@
       </li>
       <li class="product" style="--i: 7">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/gants-de-sparring-rival-rs11v-evolution-noir.avif"><img src="assets/p/gants-de-sparring-rival-rs11v-evolution-noir.jpg" alt="Gants de sparring Rival RS11V Evolution - Noir" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/gants-de-sparring-rival-rs11v-evolution-noir-m.avif 640w, assets/p/gants-de-sparring-rival-rs11v-evolution-noir.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/gants-de-sparring-rival-rs11v-evolution-noir.jpg" srcset="assets/p/gants-de-sparring-rival-rs11v-evolution-noir-m.jpg 640w, assets/p/gants-de-sparring-rival-rs11v-evolution-noir.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Gants de sparring Rival RS11V Evolution - Noir" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"><span class="tag">Best-seller Rival</span></div>
           <span class="product-idx" aria-hidden="true">08/09</span>
         </div>
@@ -655,7 +656,7 @@
       </li>
                                     <li class="product" style="--i: 8">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/gants-de-sparring-rival-rs11v-evolution-vert-noir.avif"><img src="assets/p/gants-de-sparring-rival-rs11v-evolution-vert-noir.jpg" alt="Gants de sparring Rival RS11V Evolution - Vert/Noir" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/gants-de-sparring-rival-rs11v-evolution-vert-noir-m.avif 640w, assets/p/gants-de-sparring-rival-rs11v-evolution-vert-noir.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/gants-de-sparring-rival-rs11v-evolution-vert-noir.jpg" srcset="assets/p/gants-de-sparring-rival-rs11v-evolution-vert-noir-m.jpg 640w, assets/p/gants-de-sparring-rival-rs11v-evolution-vert-noir.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Gants de sparring Rival RS11V Evolution - Vert/Noir" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"><span class="tag">Best-seller Rival</span></div>
           <span class="product-idx" aria-hidden="true">09/09</span>
         </div>
@@ -727,7 +728,7 @@
     <ul class="carousel" id="plastronTrack" tabindex="0" aria-label="Protecteur corporel, 7 produits">
       <li class="product" style="--i: 0">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/protecteur-corporel-rival-noir.avif"><img src="assets/p/protecteur-corporel-rival-noir.jpg" alt="Protecteur corporel Rival - Noir" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/protecteur-corporel-rival-noir-m.avif 640w, assets/p/protecteur-corporel-rival-noir.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/protecteur-corporel-rival-noir.jpg" srcset="assets/p/protecteur-corporel-rival-noir-m.jpg 640w, assets/p/protecteur-corporel-rival-noir.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Protecteur corporel Rival - Noir" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"></div>
           <span class="product-idx" aria-hidden="true">01/07</span>
         </div>
@@ -748,7 +749,7 @@
       </li>
       <li class="product" style="--i: 1">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/protecteur-corporel-rival-blanc.avif"><img src="assets/p/protecteur-corporel-rival-blanc.jpg" alt="Protecteur corporel Rival - Blanc" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/protecteur-corporel-rival-blanc-m.avif 640w, assets/p/protecteur-corporel-rival-blanc.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/protecteur-corporel-rival-blanc.jpg" srcset="assets/p/protecteur-corporel-rival-blanc-m.jpg 640w, assets/p/protecteur-corporel-rival-blanc.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Protecteur corporel Rival - Blanc" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"></div>
           <span class="product-idx" aria-hidden="true">02/07</span>
         </div>
@@ -769,7 +770,7 @@
       </li>
       <li class="product" style="--i: 2">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/protecteur-corporel-rival-rouge.avif"><img src="assets/p/protecteur-corporel-rival-rouge.jpg" alt="Protecteur corporel Rival - Rouge" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/protecteur-corporel-rival-rouge-m.avif 640w, assets/p/protecteur-corporel-rival-rouge.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/protecteur-corporel-rival-rouge.jpg" srcset="assets/p/protecteur-corporel-rival-rouge-m.jpg 640w, assets/p/protecteur-corporel-rival-rouge.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Protecteur corporel Rival - Rouge" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"></div>
           <span class="product-idx" aria-hidden="true">03/07</span>
         </div>
@@ -790,7 +791,7 @@
       </li>
       <li class="product" style="--i: 3">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/protecteur-corporel-rival-bleu.avif"><img src="assets/p/protecteur-corporel-rival-bleu.jpg" alt="Protecteur corporel Rival - Bleu" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/protecteur-corporel-rival-bleu-m.avif 640w, assets/p/protecteur-corporel-rival-bleu.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/protecteur-corporel-rival-bleu.jpg" srcset="assets/p/protecteur-corporel-rival-bleu-m.jpg 640w, assets/p/protecteur-corporel-rival-bleu.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Protecteur corporel Rival - Bleu" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"></div>
           <span class="product-idx" aria-hidden="true">04/07</span>
         </div>
@@ -811,7 +812,7 @@
       </li>
       <li class="product" style="--i: 4">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/protecteur-corporel-rival-or.avif"><img src="assets/p/protecteur-corporel-rival-or.jpg" alt="Protecteur corporel Rival - Or" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/protecteur-corporel-rival-or-m.avif 640w, assets/p/protecteur-corporel-rival-or.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/protecteur-corporel-rival-or.jpg" srcset="assets/p/protecteur-corporel-rival-or-m.jpg 640w, assets/p/protecteur-corporel-rival-or.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Protecteur corporel Rival - Or" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"></div>
           <span class="product-idx" aria-hidden="true">05/07</span>
         </div>
@@ -832,7 +833,7 @@
       </li>
       <li class="product" style="--i: 5">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/protecteur-corporel-rival-neon.avif"><img src="assets/p/protecteur-corporel-rival-neon.jpg" alt="Protecteur corporel Rival - Néon" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/protecteur-corporel-rival-neon-m.avif 640w, assets/p/protecteur-corporel-rival-neon.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/protecteur-corporel-rival-neon.jpg" srcset="assets/p/protecteur-corporel-rival-neon-m.jpg 640w, assets/p/protecteur-corporel-rival-neon.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Protecteur corporel Rival - Néon" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"></div>
           <span class="product-idx" aria-hidden="true">06/07</span>
         </div>
@@ -853,7 +854,7 @@
       </li>
       <li class="product" style="--i: 6">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/protecteur-corporel-rival-rouge-blanc-bleu.avif"><img src="assets/p/protecteur-corporel-rival-rouge-blanc-bleu.jpg" alt="Protecteur corporel Rival - Rouge/Blanc/Bleu" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/protecteur-corporel-rival-rouge-blanc-bleu-m.avif 640w, assets/p/protecteur-corporel-rival-rouge-blanc-bleu.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/protecteur-corporel-rival-rouge-blanc-bleu.jpg" srcset="assets/p/protecteur-corporel-rival-rouge-blanc-bleu-m.jpg 640w, assets/p/protecteur-corporel-rival-rouge-blanc-bleu.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Protecteur corporel Rival - Rouge/Blanc/Bleu" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"></div>
           <span class="product-idx" aria-hidden="true">07/07</span>
         </div>
@@ -902,7 +903,7 @@
     <ul class="carousel" id="accessoiresTrack" tabindex="0" aria-label="Pattes d’ours et coquilles, 10 produits">
       <li class="product style="--i: 0">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/pattes-d-ours-rival-rpm100-professional-noir-or.avif"><img src="assets/p/pattes-d-ours-rival-rpm100-professional-noir-or.jpg" alt="Pattes d’ours Rival RPM100 Professional - Noir/Or" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/pattes-d-ours-rival-rpm100-professional-noir-or-m.avif 640w, assets/p/pattes-d-ours-rival-rpm100-professional-noir-or.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/pattes-d-ours-rival-rpm100-professional-noir-or.jpg" srcset="assets/p/pattes-d-ours-rival-rpm100-professional-noir-or-m.jpg 640w, assets/p/pattes-d-ours-rival-rpm100-professional-noir-or.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Pattes d’ours Rival RPM100 Professional - Noir/Or" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"><span class="tag">Pro</span></div>
           <span class="product-idx" aria-hidden="true">01/10</span>
         </div>
@@ -923,7 +924,7 @@
       </li>
       <li class="product style="--i: 1">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/pattes-d-ours-rival-rpm100-professional-bleu-argent.avif"><img src="assets/p/pattes-d-ours-rival-rpm100-professional-bleu-argent.jpg" alt="Pattes d’ours Rival RPM100 Professional - Bleu/Argent" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/pattes-d-ours-rival-rpm100-professional-bleu-argent-m.avif 640w, assets/p/pattes-d-ours-rival-rpm100-professional-bleu-argent.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/pattes-d-ours-rival-rpm100-professional-bleu-argent.jpg" srcset="assets/p/pattes-d-ours-rival-rpm100-professional-bleu-argent-m.jpg 640w, assets/p/pattes-d-ours-rival-rpm100-professional-bleu-argent.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Pattes d’ours Rival RPM100 Professional - Bleu/Argent" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"><span class="tag">Pro</span></div>
           <span class="product-idx" aria-hidden="true">02/10</span>
         </div>
@@ -944,7 +945,7 @@
       </li>
       <li class="product style="--i: 2">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/pattes-d-ours-rival-rpm100-professional-vert-or.avif"><img src="assets/p/pattes-d-ours-rival-rpm100-professional-vert-or.jpg" alt="Pattes d’ours Rival RPM100 Professional - Vert/Or" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/pattes-d-ours-rival-rpm100-professional-vert-or-m.avif 640w, assets/p/pattes-d-ours-rival-rpm100-professional-vert-or.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/pattes-d-ours-rival-rpm100-professional-vert-or.jpg" srcset="assets/p/pattes-d-ours-rival-rpm100-professional-vert-or-m.jpg 640w, assets/p/pattes-d-ours-rival-rpm100-professional-vert-or.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Pattes d’ours Rival RPM100 Professional - Vert/Or" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"><span class="tag">Pro</span></div>
           <span class="product-idx" aria-hidden="true">03/10</span>
         </div>
@@ -965,7 +966,7 @@
       </li>
       <li class="product style="--i: 3">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/pattes-d-ours-rival-rpm100-professional-rouge-argent.avif"><img src="assets/p/pattes-d-ours-rival-rpm100-professional-rouge-argent.jpg" alt="Pattes d’ours Rival RPM100 Professional - Rouge/Argent" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/pattes-d-ours-rival-rpm100-professional-rouge-argent-m.avif 640w, assets/p/pattes-d-ours-rival-rpm100-professional-rouge-argent.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/pattes-d-ours-rival-rpm100-professional-rouge-argent.jpg" srcset="assets/p/pattes-d-ours-rival-rpm100-professional-rouge-argent-m.jpg 640w, assets/p/pattes-d-ours-rival-rpm100-professional-rouge-argent.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Pattes d’ours Rival RPM100 Professional - Rouge/Argent" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"><span class="tag">Pro</span></div>
           <span class="product-idx" aria-hidden="true">04/10</span>
         </div>
@@ -986,7 +987,7 @@
       </li>
       <li class="product style="--i: 4">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/pattes-d-ours-rival-rpm100-professional-blanc-or.avif"><img src="assets/p/pattes-d-ours-rival-rpm100-professional-blanc-or.jpg" alt="Pattes d’ours Rival RPM100 Professional - Blanc/Or" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/pattes-d-ours-rival-rpm100-professional-blanc-or-m.avif 640w, assets/p/pattes-d-ours-rival-rpm100-professional-blanc-or.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/pattes-d-ours-rival-rpm100-professional-blanc-or.jpg" srcset="assets/p/pattes-d-ours-rival-rpm100-professional-blanc-or-m.jpg 640w, assets/p/pattes-d-ours-rival-rpm100-professional-blanc-or.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Pattes d’ours Rival RPM100 Professional - Blanc/Or" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"><span class="tag">Pro</span></div>
           <span class="product-idx" aria-hidden="true">05/10</span>
         </div>
@@ -1007,7 +1008,7 @@
       </li>
       <li class="product style="--i: 5">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/pattes-d-ours-rival-rpm5-parabolic-2-noir.avif"><img src="assets/p/pattes-d-ours-rival-rpm5-parabolic-2-noir.jpg" alt="Pattes d’ours Rival RPM5 Parabolic 2.0 - Noir" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/pattes-d-ours-rival-rpm5-parabolic-2-noir-m.avif 640w, assets/p/pattes-d-ours-rival-rpm5-parabolic-2-noir.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/pattes-d-ours-rival-rpm5-parabolic-2-noir.jpg" srcset="assets/p/pattes-d-ours-rival-rpm5-parabolic-2-noir-m.jpg 640w, assets/p/pattes-d-ours-rival-rpm5-parabolic-2-noir.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Pattes d’ours Rival RPM5 Parabolic 2.0 - Noir" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"></div>
           <span class="product-idx" aria-hidden="true">06/10</span>
         </div>
@@ -1028,7 +1029,7 @@
       </li>
       <li class="product style="--i: 6">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/pattes-d-ours-rival-rpm5-parabolic-2-noir-or.avif"><img src="assets/p/pattes-d-ours-rival-rpm5-parabolic-2-noir-or.jpg" alt="Pattes d’ours Rival RPM5 Parabolic 2.0 - Noir/Or" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/pattes-d-ours-rival-rpm5-parabolic-2-noir-or-m.avif 640w, assets/p/pattes-d-ours-rival-rpm5-parabolic-2-noir-or.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/pattes-d-ours-rival-rpm5-parabolic-2-noir-or.jpg" srcset="assets/p/pattes-d-ours-rival-rpm5-parabolic-2-noir-or-m.jpg 640w, assets/p/pattes-d-ours-rival-rpm5-parabolic-2-noir-or.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Pattes d’ours Rival RPM5 Parabolic 2.0 - Noir/Or" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"></div>
           <span class="product-idx" aria-hidden="true">07/10</span>
         </div>
@@ -1049,7 +1050,7 @@
       </li>
       <li class="product style="--i: 7">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/pattes-d-ours-rival-rpm5-parabolic-2-rouge-blanc-bleu.avif"><img src="assets/p/pattes-d-ours-rival-rpm5-parabolic-2-rouge-blanc-bleu.jpg" alt="Pattes d’ours Rival RPM5 Parabolic 2.0 - Rouge/Blanc/Bleu" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/pattes-d-ours-rival-rpm5-parabolic-2-rouge-blanc-bleu-m.avif 640w, assets/p/pattes-d-ours-rival-rpm5-parabolic-2-rouge-blanc-bleu.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/pattes-d-ours-rival-rpm5-parabolic-2-rouge-blanc-bleu.jpg" srcset="assets/p/pattes-d-ours-rival-rpm5-parabolic-2-rouge-blanc-bleu-m.jpg 640w, assets/p/pattes-d-ours-rival-rpm5-parabolic-2-rouge-blanc-bleu.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Pattes d’ours Rival RPM5 Parabolic 2.0 - Rouge/Blanc/Bleu" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"></div>
           <span class="product-idx" aria-hidden="true">08/10</span>
         </div>
@@ -1070,7 +1071,7 @@
       </li>
       <li class="product style="--i: 8">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/coquille-rival-rnfl-pro-noir.avif"><img src="assets/p/coquille-rival-rnfl-pro-noir.jpg" alt="Coquille Rival RNFL Pro - Noir" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/coquille-rival-rnfl-pro-noir-m.avif 640w, assets/p/coquille-rival-rnfl-pro-noir.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/coquille-rival-rnfl-pro-noir.jpg" srcset="assets/p/coquille-rival-rnfl-pro-noir-m.jpg 640w, assets/p/coquille-rival-rnfl-pro-noir.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Coquille Rival RNFL Pro - Noir" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"></div>
           <span class="product-idx" aria-hidden="true">09/10</span>
         </div>
@@ -1092,7 +1093,7 @@
       </li>
       <li class="product style="--i: 9">
         <div class="product-media">
-          <picture><source type="image/avif" srcset="assets/p/coquille-rival-rnfl2-noir.avif"><img src="assets/p/coquille-rival-rnfl2-noir.jpg" alt="Coquille Rival RNFL2 - Noir" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
+          <picture><source type="image/avif" srcset="assets/p/coquille-rival-rnfl2-noir-m.avif 640w, assets/p/coquille-rival-rnfl2-noir.avif 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px"><img src="assets/p/coquille-rival-rnfl2-noir.jpg" srcset="assets/p/coquille-rival-rnfl2-noir-m.jpg 640w, assets/p/coquille-rival-rnfl2-noir.jpg 720w" sizes="(max-width: 560px) 80vw, (max-width: 860px) and (orientation: portrait) 45vw, 320px" alt="Coquille Rival RNFL2 - Noir" width="720" height="900" loading="lazy" decoding="async" draggable="false"></picture>
           <div class="product-tags"></div>
           <span class="product-idx" aria-hidden="true">10/10</span>
         </div>
@@ -1188,7 +1189,7 @@
           </div>
           <div class="guide-info">
             <p class="product-cat">Gants de sac · Rival</p>
-            <h3 class="guide-name"><a class="guide-link" href="rb10-intelli-shock-noir-rouge">RB10 Intelli-Shock</a></h3>
+            <h3 class="guide-name"><a class="guide-link" href="rb10-intelli-shock-noir-or">RB10 Intelli-Shock</a></h3>
             <p class="guide-line">Le gant de sac haut de gamme de Rival, pour frapper fort séance après séance.</p>
             <ul class="guide-facts">
               <li>Compartiment Perfect Fit&nbsp;: le poing se ferme naturellement</li>
@@ -1207,7 +1208,7 @@
           </div>
           <div class="guide-info">
             <p class="product-cat">Gants de sac · Rival</p>
-            <h3 class="guide-name"><a class="guide-link" href="rb11-evolution-noir">RB11 Evolution</a></h3>
+            <h3 class="guide-name"><a class="guide-link" href="rb11-evolution-or">RB11 Evolution</a></h3>
             <p class="guide-line">Le gant de sac polyvalent, pour le sac de frappe et les mitaines. Pas pour le sparring.</p>
             <ul class="guide-facts">
               <li>Fermeture V-Strap Wrist Lock&nbsp;2</li>
@@ -1524,6 +1525,6 @@
   </div>
   <script src="/assets/meta-pixel.js"></script>
   <script src="assets/search-index.js"></script>
-  <script src="script.min.js?v=1454b30187"></script>
+  <script src="script.min.js?v=8ccd5a4d4e"></script>
 </body>
 </html>

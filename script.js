@@ -418,6 +418,10 @@ function kobgAdSource() {
     video.dataset.loaded = '1';
     video.querySelectorAll('source[data-src]').forEach((s) => { s.src = s.dataset.src; });
     video.load();
+    // keep the LCP <picture class="feature-poster"> visible until a real frame is ready
+    const markReady = () => video.classList.add('is-ready');
+    if (video.readyState >= 2) markReady();
+    else video.addEventListener('loadeddata', markReady, { once: true });
     syncVideo();
   }
   if (document.readyState === 'complete') loadVideo();
@@ -2039,10 +2043,30 @@ function kobgAdSource() {
       [3, words(`${p.short} ${p.name}`)],
       [2.5, words(p.colour)],
       [2, words(p.coll)],
-      [1, words(`${KEYWORDS[p.coll] || ''} ${(p.tags || []).join(' ')} ${p.best ? 'best seller bestseller' : ''} rival ${(p.sizes || []).join(' ')}`)],
+      [1, words(`${KEYWORDS[p.coll] || ''} ${(p.tags || []).join(' ')} ${p.best && p.inStock !== false ? 'best seller bestseller' : ''} rival ${(p.sizes || []).join(' ')}`)],
     ];
     p.compact = fold(`${p.short} ${p.colour} ${p.name}`).replace(/ /g, ''); // "rs100", "intellishock"
   });
+  if (PRODUCTS.length) {
+    const bySlug = Object.fromEntries(PRODUCTS.map((p) => [p.url, p]));
+    const heroSlug = (short) => {
+      const pool = PRODUCTS.filter((p) => p.short === short && p.inStock !== false && +p.price > 0);
+      if (!pool.length) return 'gants';
+      const best = pool.find((p) => p.best);
+      return (best || pool[0]).url;
+    };
+    const fullyOos = new Set(PRODUCTS.filter((p) => p.inStock === false).map((p) => p.url));
+    document.querySelectorAll('a.guide-link[href]').forEach((a) => {
+      const slug = a.getAttribute('href').replace(/^\//, '').split('#')[0];
+      const p = bySlug[slug];
+      if (!p || p.inStock !== false) return;
+      a.setAttribute('href', heroSlug(p.short));
+    });
+    document.querySelectorAll('.discover-btn[href], .glove-banner-cta[href], .pill-btn[href]').forEach((a) => {
+      const slug = a.getAttribute('href').replace(/^\//, '').split('#')[0];
+      if (fullyOos.has(slug)) a.setAttribute('href', 'gants');
+    });
+  }
   // optimal string alignment distance (one typo = insert, delete, replace or swap), capped at max
   function editDist(a, b, max) {
     if (Math.abs(a.length - b.length) > max) return max + 1;
@@ -2093,7 +2117,7 @@ function kobgAdSource() {
         score += s;
       }
       if (terms.length > 1 && whole.length >= 4 && p.compact.includes(whole)) score += 1;
-      if (p.best) score += 0.2;
+      if (p.best && p.inStock !== false) score += 0.2;
       res.push({ p, score });
     });
     return res.sort((a, b) => oosRank(a.p) - oosRank(b.p) || b.score - a.score || a.p.order - b.p.order).map((r) => r.p);

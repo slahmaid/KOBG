@@ -393,15 +393,29 @@ img[src*="kobg-mark"] { object-fit: contain; }
   text-align: right;
 }
 
-/* --- feature video background --- */
+/* --- feature poster (LCP) + video background --- */
+.feature-poster,
 .feature-video {
   position: absolute;
   inset: 0;
   z-index: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
+.feature-poster img,
+.feature-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.feature-poster { z-index: 0; }
+.feature-video {
+  z-index: 1;
+  opacity: 0;
+  transition: opacity .25s ease;
+}
+.feature-video.is-ready { opacity: 1; }
 .panel--feature::before {
   content: "";
   position: absolute;
