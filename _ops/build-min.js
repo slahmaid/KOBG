@@ -49,6 +49,16 @@ function check() {
       for (const m of html.matchAll(f.ref)) if (m[0] !== `${m[1]}${m[2]}${f.out}?v=${v}"`) { bad.push(`${p} links ${m[0]} instead of ${f.out}?v=${v}`); break; }
     }
   }
+  const index = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  if (!/<style id="critical-css">[\s\S]*?<\/style>/.test(index)) {
+    bad.push('index.html missing <style id="critical-css">');
+  }
+  if (!/styles\.min\.css\?v=[^"]+"[^>]*media="print"/.test(index) && !/media="print"[^>]*href="[^"]*styles\.min\.css/.test(index)) {
+    bad.push('index.html full CSS link is not async (media=print)');
+  }
+  if (!/<noscript>\s*<link rel="stylesheet" href="\/?styles\.min\.css\?v=[^"]+/.test(index)) {
+    bad.push('index.html missing noscript full CSS fallback');
+  }
   if (bad.length) { console.error(bad.join('\n') + '\n-> run: node _ops/build-min.js'); process.exit(1); }
   console.log('styles.min.css and script.min.js are up to date, and every page links them.');
 }
@@ -90,15 +100,58 @@ async function build() {
     versions[f.out] = sha(out, 10);
     console.log(`${f.src} ${Math.round(source.length / 1024)} KB -> ${f.out} ${Math.round(out.length / 1024)} KB`);
   }
+  const criticalPath = path.join(ROOT, 'assets/critical-home.css');
+  if (!fs.existsSync(criticalPath)) {
+    console.error('missing assets/critical-home.css (required for homepage critical CSS)');
+    process.exit(1);
+  }
+  const criticalSrc = fs.readFileSync(criticalPath, 'utf8');
+  const criticalMin = new CleanCSS({ level: { 1: { all: false, removeWhitespace: true, selectorsSortingMethod: 'none' } }, inline: false, rebase: false })
+    .minify(criticalSrc);
+  if (criticalMin.errors.length) throw new Error(criticalMin.errors.join('\n'));
+  criticalMin.warnings.forEach((w) => console.warn(`  critical-home.css: ${w}`));
+  const criticalCss = criticalMin.styles.replace(/<\/style/gi, '<\\/style');
+  console.log(`critical-home.css ${Math.round(criticalSrc.length / 1024)} KB -> inline ${Math.round(criticalCss.length / 1024)} KB`);
+
   let changed = 0;
   for (const p of pages()) {
     const file = path.join(ROOT, p);
     const before = fs.readFileSync(file, 'utf8');
     let html = before;
     for (const f of FILES) html = html.replace(f.ref, (m, a, slash) => `${a}${slash}${f.out}?v=${versions[f.out]}"`);
+    if (p === 'index.html') html = injectHomeCritical(html, criticalCss, versions['styles.min.css']);
     if (html !== before) { fs.writeFileSync(file, html); changed++; }
   }
   console.log(`${changed} page(s) now link the new build.`);
+}
+
+/** Inline critical CSS + async full stylesheet on homepage only. */
+function injectHomeCritical(html, criticalCss, cssVer) {
+  const styleBlock = `<style id="critical-css">${criticalCss}</style>`;
+  if (/<style id="critical-css">[\s\S]*?<\/style>/.test(html)) {
+    html = html.replace(/<style id="critical-css">[\s\S]*?<\/style>/, styleBlock);
+  } else {
+    html = html.replace(
+      /<link[^>]*href="\/?styles\.min\.css\?v=[^"]+"[^>]*>/,
+      (m) => `${styleBlock}\n  ${m}`
+    );
+  }
+  const asyncBlock =
+    `<link rel="stylesheet" href="styles.min.css?v=${cssVer}" media="print" onload="this.media='all'">\n` +
+    `  <script>!function(l){l&&l.addEventListener&&l.addEventListener('load',function(){l.media==='print'&&(l.media='all')});}(document.querySelector('link[href*="styles.min.css"]'));</script>\n` +
+    `  <noscript><link rel="stylesheet" href="styles.min.css?v=${cssVer}"></noscript>`;
+  if (/onload="this\.media='all'"/.test(html) || /media="print"[^>]*styles\.min\.css/.test(html) || /styles\.min\.css\?v=[^"]+"[^>]*media="print"/.test(html)) {
+    html = html.replace(
+      /<link[^>]*styles\.min\.css\?v=[^"]+"[^>]*(?:media="print"[^>]*)?>\s*(?:<script>!function\(l\)\{[\s\S]*?<\/script>\s*)?(?:<noscript>\s*<link[^>]*styles\.min\.css[^>]*>\s*<\/noscript>)?/,
+      asyncBlock
+    );
+  } else {
+    html = html.replace(
+      /<link rel="stylesheet" href="\/?styles\.min\.css\?v=[^"]+"\s*\/?>/,
+      asyncBlock
+    );
+  }
+  return html;
 }
 
 if (CHECK) check(); else build().catch((e) => { console.error(e); process.exit(1); });
