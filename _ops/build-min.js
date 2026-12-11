@@ -59,6 +59,9 @@ function check() {
   if (!/<noscript>\s*<link rel="stylesheet" href="\/?styles\.min\.css\?v=[^"]+/.test(index)) {
     bad.push('index.html missing noscript full CSS fallback');
   }
+  if (!/<script src="assets\/async-css\.js"><\/script>/.test(index)) {
+    bad.push('index.html missing assets/async-css.js (CSP-safe media=all switch)');
+  }
   if (bad.length) { console.error(bad.join('\n') + '\n-> run: node _ops/build-min.js'); process.exit(1); }
   console.log('styles.min.css and script.min.js are up to date, and every page links them.');
 }
@@ -137,12 +140,12 @@ function injectHomeCritical(html, criticalCss, cssVer) {
     );
   }
   const asyncBlock =
-    `<link rel="stylesheet" href="styles.min.css?v=${cssVer}" media="print" onload="this.media='all'">\n` +
-    `  <script>!function(l){l&&l.addEventListener&&l.addEventListener('load',function(){l.media==='print'&&(l.media='all')});}(document.querySelector('link[href*="styles.min.css"]'));</script>\n` +
+    `<link rel="stylesheet" href="styles.min.css?v=${cssVer}" media="print">\n` +
+    `  <script src="assets/async-css.js"></script>\n` +
     `  <noscript><link rel="stylesheet" href="styles.min.css?v=${cssVer}"></noscript>`;
-  if (/onload="this\.media='all'"/.test(html) || /media="print"[^>]*styles\.min\.css/.test(html) || /styles\.min\.css\?v=[^"]+"[^>]*media="print"/.test(html)) {
+  if (/assets\/async-css\.js/.test(html) || /media="print"[^>]*styles\.min\.css/.test(html) || /styles\.min\.css\?v=[^"]+"[^>]*media="print"/.test(html)) {
     html = html.replace(
-      /<link[^>]*styles\.min\.css\?v=[^"]+"[^>]*(?:media="print"[^>]*)?>\s*(?:<script>!function\(l\)\{[\s\S]*?<\/script>\s*)?(?:<noscript>\s*<link[^>]*styles\.min\.css[^>]*>\s*<\/noscript>)?/,
+      /<link[^>]*styles\.min\.css\?v=[^"]+"[^>]*(?:media="print"[^>]*)?>\s*(?:<script(?:\s[^>]*)?>[\s\S]*?<\/script>\s*)?(?:<script src="assets\/async-css\.js"><\/script>\s*)?(?:<noscript>\s*<link[^>]*styles\.min\.css[^>]*>\s*<\/noscript>)?/,
       asyncBlock
     );
   } else {
