@@ -1,6 +1,6 @@
-/* Homepage only: promote styles.min.css from media=print to all once loaded (CSP-safe; no inline handlers). */
+/* Homepage only: promote the page stylesheet (styles.<group>.min.css) from media=print to all once loaded (CSP-safe; no inline handlers). */
 (function () {
-  var l = document.querySelector('link[rel="stylesheet"][href*="styles.min.css"][media="print"]');
+  var l = document.querySelector('link[rel="stylesheet"][href*="styles."][href*=".min.css"][media="print"]');
   if (!l) return;
   function apply() { if (l.media === 'print') l.media = 'all'; }
   if (l.sheet) apply();

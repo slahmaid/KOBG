@@ -9,15 +9,20 @@ if(!n.callMethod&&arguments[0]==='track'&&/^(Purchase|AddToCart|InitiateCheckout
 if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
 n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;
-// fetch fbevents.js (~100 KB, plus Meta's ~170 KB config script) only at the visitor's first interaction (touch, scroll,
-// click, key, mouse move) or first conversion, never during the first paint: it kept the main thread busy (Total Blocking
+// fetch fbevents.js (~100 KB, plus Meta's ~170 KB config script) at the visitor's first interaction (touch, scroll,
+// click, key, mouse move), first conversion or shortly after load (below), never during the first paint: it kept the main thread busy (Total Blocking
 // Time) and its own background requests, blocked by the site's CSP, logged console errors that cost the Lighthouse
 // "Best practices" score. fbq() calls made before that wait in the queue above and are sent when it arrives.
 var done=0,ev=['pointerdown','touchstart','keydown','scroll','wheel','mousemove'];
 var go=function(){if(done)return;done=1;ev.forEach(function(x){f.removeEventListener(x,go,true)});
 s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)};
 f.kobgPxLoad=go;
-ev.forEach(function(x){f.addEventListener(x,go,{capture:true,passive:true,once:true})})}(window, document,'script',
+ev.forEach(function(x){f.addEventListener(x,go,{capture:true,passive:true,once:true})});
+// ...or, at the latest, ~2.5 s after the page has loaded, when the browser is idle (audit L5): visitors who read
+// without touching the page are counted too, and the first paint is still free of it. go() runs once, whichever
+// comes first, so there is one init and one PageView either way.
+var idle=function(){setTimeout(function(){if(f.requestIdleCallback)f.requestIdleCallback(go,{timeout:2000});else go()},2500)};
+if(b.readyState==='complete')idle();else f.addEventListener('load',idle,{once:true})}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
 fbq('set', 'autoConfig', false, '1671515294502023');
 fbq('init', '1671515294502023');

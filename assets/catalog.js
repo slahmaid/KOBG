@@ -8,9 +8,12 @@
    Load BEFORE script.min.js (script.js reads window.KOBG_CG at load). Same-origin file: the CSP forbids inline scripts. */
 (function () {
   'use strict';
-  var root = document.getElementById('cgRoot');
+  // Also loaded by _ops/build-catalog-html.js (Node), which writes the same grid into catalog.html so the page paints
+  // without waiting for this file (audit H3, mobile LCP). In the browser the pre-rendered grid is kept when it matches.
+  var NODE = typeof module === 'object' && module && module.exports && typeof document === 'undefined';
+  var root = NODE ? null : document.getElementById('cgRoot');
   var data = window.KOBG_SEARCH;
-  if (!root || !Array.isArray(data) || !data.length) return;
+  if ((!NODE && !root) || !Array.isArray(data) || !data.length) return;
   var INFO = window.KOBG_CATALOG_DATA || {};
   var MAX_QTY = 10;
   var SW = {
@@ -26,7 +29,7 @@
     'Blanc/Or': 'linear-gradient(135deg, #f2f2f2 50%, #c9a227 50%)',
     'Rouge/Blanc/Bleu': 'linear-gradient(135deg, #c8102e 0% 33%, #f2f2f2 33% 67%, #1f3f9c 67% 100%)'
   };
-  var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="square"/></svg>';
+  var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="miter"/></svg>';
   var CHEV_L = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var CHEV_R = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var MINUS_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
@@ -74,6 +77,16 @@
     return '<picture>' + (avif ? '<source type="image/avif" srcset="' + esc(avif) + '">' : '') +
       '<img src="' + esc(src) + '" alt="' + esc(alt) + '" ' + (attrs || '') + ' decoding="async" draggable="false"></picture>';
   };
+  // grid cards: 360/640/720 px copies (assets/p/<name>-s / -m; audit L7), when build-catalog-data.js found them
+  var CARD_SIZES = '(max-width: 600px) 47vw, (max-width: 860px) 31vw, (max-width: 1060px) 23vw, (max-width: 1800px) 18vw, 330px';
+  var cardPicture = function (v, alt, attrs) {
+    var d = INFO[v.id];
+    if (!(d && d.s)) return picture(v.img, alt, attrs);
+    var b = v.img.replace(/\.jpg$/, '');
+    var set = function (ext) { return esc(b + '-s.' + ext) + ' 360w, ' + esc(b + '-m.' + ext) + ' 640w, ' + esc(b + '.' + ext) + ' 720w'; };
+    return '<picture><source type="image/avif" srcset="' + set('avif') + '" sizes="' + CARD_SIZES + '">' +
+      '<img src="' + esc(v.img) + '" srcset="' + set('jpg') + '" sizes="' + CARD_SIZES + '" alt="' + esc(alt) + '" ' + (attrs || '') + ' decoding="async" draggable="false"></picture>';
+  };
   var gallery = function (v) {
     var d = INFO[v.id];
     var g = d && d.g && d.g.length ? d.g.slice() : [];
@@ -98,7 +111,7 @@
       list.map(function (v) {
         return '<article class="cg-card cg-reveal" id="cg-' + esc(v.id) + '" data-vid="' + esc(v.id) + '">' +
           '<button type="button" class="cg-media" data-open tabindex="-1" aria-hidden="true"><span class="cg-pic">' +
-            picture(v.img, v.name + ' ' + v.colour, 'width="720" height="900" loading="lazy"') + '</span></button>' +
+            cardPicture(v, v.name + ' ' + v.colour, 'width="720" height="900" loading="lazy"') + '</span></button>' +
           '<div class="cg-body">' +
             '<h3 class="cg-name"><button type="button" class="cg-link" data-open aria-haspopup="dialog">' + esc(v.short) +
               '<span class="cg-name-c">' + esc(v.colour) + '</span></button></h3>' +
@@ -107,7 +120,10 @@
           '</div></article>';
       }).join('') + '</div></section>';
   });
-  root.innerHTML = html;
+  // signature of the grid: equal to data-sig on #cgRoot when catalog.html already holds this exact grid
+  var sig = (function (s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + '-' + s.length; })(html);
+  if (NODE) { module.exports = { html: html, sig: sig, counts: counts }; return; }
+  if (root.getAttribute('data-sig') !== sig) { root.innerHTML = html; root.setAttribute('data-sig', sig); }
   [].forEach.call(document.querySelectorAll('[data-cat-n]'), function (el) {
     var c = counts[el.getAttribute('data-cat-n')];
     if (c) el.textContent = c.products + ' produit' + (c.products > 1 ? 's' : '');
@@ -116,11 +132,15 @@
 
   // scroll reveals (content stays visible without JS / with reduced motion)
   if (!reduce && 'IntersectionObserver' in window) {
+    // already on screen (pre-rendered, painted before this file ran): shown as they are, never faded out and back in
+    var vh = window.innerHeight || 800;
+    [].forEach.call(document.querySelectorAll('.cg-reveal'), function (el) { if (el.getBoundingClientRect().top < vh) el.classList.add('is-in'); });
     document.documentElement.classList.add('cg-anim');
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
     }, { rootMargin: '0px 0px -40px 0px', threshold: 0.01 });
     [].forEach.call(document.querySelectorAll('.cg-reveal'), function (el, i) {
+      if (el.classList.contains('is-in')) return;
       if (el.classList.contains('cg-card')) el.style.setProperty('--d', ((i % 2) * 90) + 'ms');
       io.observe(el);
     });

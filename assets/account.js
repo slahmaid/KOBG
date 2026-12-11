@@ -130,7 +130,11 @@
     const s = A.store.read();
     const inDash = view === 'dash';
     guest.hidden = inDash; dash.hidden = !inDash;
-    Object.entries(forms).forEach(([k, f]) => { f.hidden = k !== view; });
+    Object.entries(forms).forEach(([k, f]) => {
+      f.hidden = k !== view;
+      const p = f.parentElement.getAttribute('role') === 'tabpanel' ? f.parentElement : null; // login / signup tab panels
+      if (p) p.hidden = k !== view;
+    });
     tabs.hidden = !(view === 'login' || view === 'signup');
     Object.entries(tabOf).forEach(([k, t]) => {
       t.setAttribute('aria-selected', String(k === view));

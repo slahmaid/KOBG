@@ -1077,3 +1077,49 @@ html { scroll-padding-top: calc(var(--announce-h) + var(--header-h-s) + var(--g)
     letter-spacing: .05em;
   }
 }
+
+/* giveaway bar (static markup on the home page, audit H1) + skip link: needed before the full stylesheet arrives */
+html.gw-bar-on { --announce-core: 38px; }
+html:not(.gw-bar-on) .gw-bar { display: none; }   /* static markup; shown only once the inline script set the class (audit H1) */
+.gw-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 41;
+  display: flex; align-items: stretch;
+  height: var(--announce-h); padding-top: env(safe-area-inset-top, 0px);
+  background: var(--black); color: var(--white);
+  font-size: 13px; font-weight: 700; font-variation-settings: "wdth" 84; line-height: 1.1;
+}
+.gw-bar-link { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 6px 0 var(--g); white-space: nowrap; overflow: hidden; }
+.gw-bar-link:hover .gw-bar-txt { text-decoration: underline; text-underline-offset: 3px; }
+.gw-bar-link:focus-visible, .gw-bar-x:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.gw-bar-tag { display: inline-flex; align-items: center; gap: 5px; flex: none; padding: 5px 9px 4px 7px; border-radius: 99px; background: var(--accent); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+.gw-bar-tag svg { width: 14px; height: 14px; flex: none; }
+.gw-bar-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.gw-bar-txt strong { font-weight: 900; text-transform: uppercase; letter-spacing: .02em; }
+.gw-bar-cd { flex: none; font-weight: 800; color: #ffd2d4; font-variant-numeric: tabular-nums; }
+.gw-bar-x { flex: 0 0 44px; display: grid; place-items: center; color: rgba(255,255,255,.75); }
+.gw-bar-x:hover { color: var(--white); }
+.gw-bar-x svg { width: 16px; height: 16px; }
+@media (max-width: 760px) {
+  .gw-bar { font-size: 12px; }
+  .gw-bar-link { justify-content: flex-start; gap: 7px; }
+  .gw-bar-wide { display: none; }
+  .gw-bar-tag span { display: none; }
+  .gw-bar-tag { padding: 5px; }
+  .gw-bar-cd { margin-left: auto; }
+  .gw-bar-x { flex-basis: 40px; }
+}
+
+
+/* Skip link (audit L6): first Tab stop on every page, jumps past the giveaway bar and the header */
+.skip-link {
+  position: fixed; top: 8px; left: 8px; z-index: 1000;
+  padding: 12px 16px; border-radius: 4px;
+  background: var(--black, #000); color: var(--white, #fff);
+  font-size: 14px; font-weight: 800; text-decoration: none;
+  transform: translateY(-300%);
+}
+.skip-link:focus, .skip-link:focus-visible { transform: none; outline: 3px solid var(--accent, #d0202a); outline-offset: 2px; }
+main[tabindex="-1"]:focus { outline: none; }
+
+/* Cart drawer + overlay stay out of flow and hidden until the full stylesheet loads (avoids a layout shift on slow loads). */
+.cart-overlay, .cart { position: fixed; visibility: hidden; }

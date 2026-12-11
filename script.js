@@ -108,6 +108,15 @@ const WA_DIGITS = ((d) => (/^(212[5-7]\d{8}|1[2-9]\d{9})$/.test(d) ? d : ''))(
   String(WHATSAPP_NUMBER).replace(/\D/g, '').replace(/^00/, '').replace(/^0(?=[5-7]\d{8}$)/, '212'));
 if (WA_DIGITS) document.documentElement.classList.add('has-wa');
 
+// Small product thumbnails (cart, upsell, search suggestions, « autres coloris »): the 160x200 copy of the card photo
+// (assets/p/<name>-xs.jpg, _ops/make-card-sizes.js) instead of the 720x900 original (audit L7). If a copy is missing,
+// the image falls back to the original once.
+const kobgThumb = (src) => (/^\/?assets\/p\/[^/]+\.jpg$/.test(src || '') && !/-(m|s|xs)\.jpg$/.test(src) ? src.replace(/\.jpg$/, '-xs.jpg') : src || '');
+document.addEventListener('error', (e) => {
+  const t = e.target;
+  if (t && t.tagName === 'IMG' && /-xs\.jpg$/.test(t.getAttribute('src') || '')) t.src = t.getAttribute('src').replace(/-xs\.jpg$/, '.jpg');
+}, true);
+
 // Ad source: remembers for 7 days (Meta's click window) which ad (utm_* parameters of the ad link) or which other
 // site brought the visitor, and sends it with the order, so the "Commandes" sheet shows the campaign behind each order.
 // Nothing personal is kept: campaign / ad set / ad names, whether the link carried a Meta click id (never the id itself),
@@ -416,7 +425,19 @@ function kobgAdSource() {
   function loadVideo() {
     if (!video || video.dataset.loaded || reduceMotion.matches || navigator.connection?.saveData) return;
     video.dataset.loaded = '1';
+    // phones get the light 480p cut (~0.22 MB instead of 0.86 MB, audit M2); the <source>s are created here, so the
+    // markup has no empty <source> and nothing is fetched before the page has loaded
+    const small = window.matchMedia('(max-width: 860px)').matches;
+    const d = video.dataset;
+    [['webm', 'video/webm'], ['mp4', 'video/mp4']].forEach(([k, type]) => {
+      const src = (small && d[k + 'M']) || d[k];
+      if (!src) return;
+      const s = document.createElement('source');
+      s.src = src; s.type = type;
+      video.appendChild(s);
+    });
     video.querySelectorAll('source[data-src]').forEach((s) => { s.src = s.dataset.src; });
+    video.disablePictureInPicture = true;
     video.load();
     // keep the LCP <picture class="feature-poster"> visible until a real frame is ready
     const markReady = () => video.classList.add('is-ready');
@@ -600,7 +621,7 @@ function kobgAdSource() {
     const hasPage = !!(hit && hit.url);
     return `
     <li class="cart-item" data-id="${esc(it.id)}">
-      <img class="cart-item-img" src="${esc(it.img || '')}" alt="" width="72" height="90" decoding="async">
+      <img class="cart-item-img" src="${esc(kobgThumb(it.img))}" alt="" width="72" height="90" decoding="async">
       <div class="cart-item-info">
         <p class="cart-item-name">${hasPage ? `<a class="cart-item-link" href="${esc(hit.url)}">${esc(it.name)}</a>` : esc(it.name)}</p>
         <p class="cart-item-meta">${it.variant ? `${esc(it.variant)} · ` : ''}${formatDH(it.price)}</p>
@@ -720,7 +741,7 @@ function kobgAdSource() {
     if (!p) { upsell.innerHTML = ''; return; }
     if (upsell.dataset.id === p.id) return;
     upsell.dataset.id = p.id;
-    upsell.innerHTML = `<img src="${esc(p.img)}" alt="" width="40" height="50" loading="lazy" decoding="async">
+    upsell.innerHTML = `<img src="${esc(kobgThumb(p.img))}" alt="" width="40" height="50" loading="lazy" decoding="async">
       <p class="cart-upsell-txt"><span class="cart-upsell-k">Pour l’entraînement</span><a href="${esc(p.url)}">${esc(p.short)} ${esc(p.colour)}</a> <strong>${formatDH(p.price)}</strong></p>
       <button type="button" class="cart-upsell-add" aria-label="Ajouter ${esc(p.name)} ${esc(p.colour)} au panier">Ajouter</button>`;
   });
@@ -1866,7 +1887,12 @@ function kobgAdSource() {
     fab.rel = 'noopener';
     fab.setAttribute('aria-label', 'Écrivez-nous sur WhatsApp');
     fab.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg><span class="wa-float-lbl">WhatsApp</span>';
-    document.body.appendChild(fab);
+    // inside a named landmark, so all page content sits in one (audit L6, axe "region")
+    const waWrap = document.createElement('aside');
+    waWrap.className = 'wa-float-wrap';
+    waWrap.setAttribute('aria-label', 'Contact WhatsApp');
+    waWrap.appendChild(fab);
+    document.body.appendChild(waWrap);
     // phones: hidden on the first screen (it would cover the hero's buttons) and while the footer, which has
     // its own WhatsApp button, is on screen. Desktop: always shown.
     const footerEl = document.querySelector('.site-footer');
@@ -2201,7 +2227,7 @@ function kobgAdSource() {
       list.innerHTML = res.slice(0, MAX_ROWS).map((p, i) => `
         <li class="search-opt" role="option" id="searchOpt${i}" aria-selected="false">
           <a href="${esc(p.url)}" tabindex="-1">
-            <img src="${esc(p.img)}" alt="" width="48" height="60" loading="lazy" decoding="async">
+            <img src="${esc(kobgThumb(p.img))}" alt="" width="48" height="60" loading="lazy" decoding="async">
             <span class="search-opt-txt"><span class="search-opt-name">${esc(p.short)}</span><span class="search-opt-meta">${esc(p.colour)} · ${esc(p.coll)}</span></span>
             <span class="search-opt-price">${p.price ? formatDH(p.price) : 'Prix bientôt'}</span>
           </a>
@@ -2671,7 +2697,7 @@ function kobgAdSource() {
           const alt = document.createElement('div');
           alt.className = 'pp-alt';
           alt.innerHTML = `<p class="pp-alt-h" id="ppAltH">Disponible maintenant</p><ul class="pp-alt-list" aria-labelledby="ppAltH">${picks.map((p) => `
-            <li><a class="pp-alt-card" href="${esc(p.url)}"><img src="${esc(p.img)}" alt="" width="64" height="80" loading="lazy" decoding="async">
+            <li><a class="pp-alt-card" href="${esc(p.url)}"><img src="${esc(kobgThumb(p.img))}" alt="" width="64" height="80" loading="lazy" decoding="async">
               <span class="pp-alt-txt"><span class="pp-alt-name">${esc(p.short)}</span><span class="pp-alt-col">${esc(p.colour)}</span>
               <span class="pp-alt-price">${formatDH(p.price)}</span></span></a></li>`).join('')}</ul>`;
           box.after(alt);
@@ -3025,9 +3051,17 @@ const kobgEsc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ 
   // ---- top bar (closable; closed = hidden for 3 days on this browser) ----
   let closedAt = 0;
   try { closedAt = +localStorage.getItem(GIVEAWAY.barKey) || 0; } catch (err) { /* storage blocked */ }
-  if (!(Date.now() - closedAt < 3 * 864e5) && !document.body.classList.contains('page-404') && !document.body.classList.contains('page-catalog')) {
+  // The bar is static markup at the top of <body> on every page that shows it (plus a tiny inline script that sets
+  // html.gw-bar-on before the first paint, so its 38 px are reserved and nothing jumps: audit H1, CLS). Here it only
+  // gets its behaviour. It is still built here as a fallback for a page that lacks the markup.
+  const closed = Date.now() - closedAt < 3 * 864e5;
+  const noBarPage = document.body.classList.contains('page-404') || document.body.classList.contains('page-catalog');
+  let bar = document.getElementById('gwBar');
+  if (bar && (closed || noBarPage)) { bar.remove(); bar = null; root.classList.remove('gw-bar-on'); }
+  if (!closed && !noBarPage) {
     const here = document.getElementById('tirage');
-    const bar = document.createElement('div');
+    if (!bar) {
+    bar = document.createElement('div');
     bar.className = 'gw-bar';
     bar.id = 'gwBar';
     bar.setAttribute('role', 'region');
@@ -3040,7 +3074,9 @@ const kobgEsc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ 
         <span class="sr-only">Participation automatique à chaque commande jusqu’au 31 décembre 2026 à 23 h 59, heure du Maroc.</span>
       </a>
       <button type="button" class="gw-bar-x" aria-label="Fermer le bandeau du tirage au sort"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>`;
-    document.body.prepend(bar);
+    const skip = document.querySelector('body > .skip-link');
+    if (skip) skip.after(bar); else document.body.prepend(bar);
+    }
     root.classList.add('gw-bar-on');
     bar.querySelector('.gw-bar-x').addEventListener('click', () => {
       try { localStorage.setItem(GIVEAWAY.barKey, String(Date.now())); } catch (err) { /* storage blocked */ }
