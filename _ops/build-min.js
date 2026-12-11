@@ -13,6 +13,10 @@
  *   npm install --prefix ../kobg-tools clean-css terser
  *   NODE_PATH=../kobg-tools/node_modules node _ops/build-min.js        (PowerShell: $env:NODE_PATH="..\kobg-tools\node_modules"; node _ops/build-min.js)
  * Options: --check (exit 1 when a .min file or a page's ?v= is out of date; writes nothing; needs no packages)
+ *
+ * It also writes one smaller stylesheet per page template from styles.min.css (styles.home.min.css, styles.product.min.css…,
+ * see _ops/css-groups.js; needs purgecss too: npm install --prefix ../kobg-tools purgecss@6), and every page links the
+ * one of its template (audit M5). styles.min.css stays complete (admin preview, any page outside the templates).
  */
 'use strict';
 const fs = require('fs');
@@ -38,28 +42,49 @@ const builtFrom = (f) => {
   return m && m[1];
 };
 const pages = () => fs.readdirSync(ROOT).filter((x) => x.endsWith('.html'));
+const GROUPS = require('./css-groups.js');
+// a page's stylesheet link, whichever build wrote it: styles.css, styles.min.css or styles.<template>.min.css
+const CSS_REF = /(href=")(\/?)styles(?:\.(?:home|product|shop|catalog|checkout|info))?(?:\.min)?\.css(?:\?v=[^"]*)?"/g;
+const groupCss = (g) => `styles.${g}.min.css`;
+// the pages' other scripts (assets/*.js) also get ?v=<hash of the file>, so a long browser/CDN cache never serves an old
+// copy (docs/cloudflare-setup.md). Not go.js: the old-address stubs and meta-pixel.js find it by its exact src ending.
+const JS_REF = /(src=")(\/?)assets\/([a-z0-9-]+)\.js(?:\?v=[^"]*)?"/g;
+const jsVer = (name) => (name === 'go' || !fs.existsSync(path.join(ROOT, 'assets', name + '.js')) ? null : sha(read('assets/' + name + '.js'), 10));
+const versionJs = (html) => html.replace(JS_REF, (m, a, slash, name) => { const v = jsVer(name); return v ? `${a}${slash}assets/${name}.js?v=${v}"` : m; });
 
 function check() {
   const bad = [];
   for (const f of FILES) {
     if (builtFrom(f) !== sha(read(f.src), 12)) { bad.push(`${f.out} is out of date (built from another ${f.src})`); continue; }
+    if (f.src.endsWith('.css')) continue;                                  // stylesheets: per template, checked below
     const v = sha(read(f.out), 10);
     for (const p of pages()) {
       const html = fs.readFileSync(path.join(ROOT, p), 'utf8');
       for (const m of html.matchAll(f.ref)) if (m[0] !== `${m[1]}${m[2]}${f.out}?v=${v}"`) { bad.push(`${p} links ${m[0]} instead of ${f.out}?v=${v}`); break; }
     }
   }
+  const cssSrc = sha(read('styles.css'), 12);
+  for (const p of pages()) {
+    const html = fs.readFileSync(path.join(ROOT, p), 'utf8');
+    const g = GROUPS.groupOf(p, html);
+    const want = g ? groupCss(g) : 'styles.min.css';
+    const file = path.join(ROOT, want);
+    if (!fs.existsSync(file) || !fs.readFileSync(file, 'utf8').startsWith(`/*! styles.css ${cssSrc} `)) { bad.push(`${want} is out of date`); continue; }
+    const v = sha(fs.readFileSync(file), 10);
+    for (const m of html.matchAll(CSS_REF)) if (m[0] !== `${m[1]}${m[2]}${want}?v=${v}"`) { bad.push(`${p} links ${m[0]} instead of ${want}?v=${v}`); break; }
+    if (versionJs(html) !== html) bad.push(`${p} links an assets/*.js without its current ?v=`);
+  }
   const index = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   if (!/<style id="critical-css">[\s\S]*?<\/style>/.test(index)) {
     bad.push('index.html missing <style id="critical-css">');
   }
-  if (!/styles\.min\.css\?v=[^"]+"[^>]*media="print"/.test(index) && !/media="print"[^>]*href="[^"]*styles\.min\.css/.test(index)) {
+  if (!/styles\.home\.min\.css\?v=[^"]+"[^>]*media="print"/.test(index) && !/media="print"[^>]*href="[^"]*styles\.home\.min\.css/.test(index)) {
     bad.push('index.html full CSS link is not async (media=print)');
   }
-  if (!/<noscript>\s*<link rel="stylesheet" href="\/?styles\.min\.css\?v=[^"]+/.test(index)) {
+  if (!/<noscript>\s*<link rel="stylesheet" href="\/?styles\.home\.min\.css\?v=[^"]+/.test(index)) {
     bad.push('index.html missing noscript full CSS fallback');
   }
-  if (!/<script src="assets\/async-css\.js"><\/script>/.test(index)) {
+  if (!/<script src="assets\/async-css\.js(?:\?v=[0-9a-f]+)?"><\/script>/.test(index)) {
     bad.push('index.html missing assets/async-css.js (CSP-safe media=all switch)');
   }
   if (bad.length) { console.error(bad.join('\n') + '\n-> run: node _ops/build-min.js'); process.exit(1); }
@@ -103,6 +128,17 @@ async function build() {
     versions[f.out] = sha(out, 10);
     console.log(`${f.src} ${Math.round(source.length / 1024)} KB -> ${f.out} ${Math.round(out.length / 1024)} KB`);
   }
+  // per-template stylesheets (audit M5), cut from the complete minified CSS
+  const fullOut = fs.readFileSync(path.join(ROOT, 'styles.min.css'), 'utf8');
+  const fullCode = fullOut.replace(/^\/\*![^\n]*\n/, '').replace(/\n\/\*# sourceMappingURL=[^*]*\*\/\n?$/, '');
+  const cut = await GROUPS.build(ROOT, fullCode, pages());
+  const cssStamp = stamp(FILES[0]).replace(' - built by', ' - template stylesheet built by');
+  for (const [g, css] of Object.entries(cut)) {
+    const out = `${cssStamp}\n${css}\n`;
+    fs.writeFileSync(path.join(ROOT, groupCss(g)), out);
+    versions[groupCss(g)] = sha(out, 10);
+    console.log(`  ${groupCss(g)} ${Math.round(out.length / 1024)} KB`);
+  }
   const criticalPath = path.join(ROOT, 'assets/critical-home.css');
   if (!fs.existsSync(criticalPath)) {
     console.error('missing assets/critical-home.css (required for homepage critical CSS)');
@@ -121,36 +157,40 @@ async function build() {
     const file = path.join(ROOT, p);
     const before = fs.readFileSync(file, 'utf8');
     let html = before;
-    for (const f of FILES) html = html.replace(f.ref, (m, a, slash) => `${a}${slash}${f.out}?v=${versions[f.out]}"`);
-    if (p === 'index.html') html = injectHomeCritical(html, criticalCss, versions['styles.min.css']);
+    for (const f of FILES) if (!f.src.endsWith('.css')) html = html.replace(f.ref, (m, a, slash) => `${a}${slash}${f.out}?v=${versions[f.out]}"`);
+    const g = GROUPS.groupOf(p, html);
+    const css = g && versions[groupCss(g)] ? groupCss(g) : 'styles.min.css';
+    html = html.replace(CSS_REF, (m, a, slash) => `${a}${slash}${css}?v=${versions[css]}"`);
+    if (p === 'index.html') html = injectHomeCritical(html, criticalCss, css, versions[css]);
+    html = versionJs(html);
     if (html !== before) { fs.writeFileSync(file, html); changed++; }
   }
   console.log(`${changed} page(s) now link the new build.`);
 }
 
 /** Inline critical CSS + async full stylesheet on homepage only. */
-function injectHomeCritical(html, criticalCss, cssVer) {
+function injectHomeCritical(html, criticalCss, cssName, cssVer) {
   const styleBlock = `<style id="critical-css">${criticalCss}</style>`;
   if (/<style id="critical-css">[\s\S]*?<\/style>/.test(html)) {
     html = html.replace(/<style id="critical-css">[\s\S]*?<\/style>/, styleBlock);
   } else {
     html = html.replace(
-      /<link[^>]*href="\/?styles\.min\.css\?v=[^"]+"[^>]*>/,
+      /<link[^>]*href="\/?styles(?:\.home)?\.min\.css\?v=[^"]+"[^>]*>/,
       (m) => `${styleBlock}\n  ${m}`
     );
   }
   const asyncBlock =
-    `<link rel="stylesheet" href="styles.min.css?v=${cssVer}" media="print">\n` +
+    `<link rel="stylesheet" href="${cssName}?v=${cssVer}" media="print">\n` +
     `  <script src="assets/async-css.js"></script>\n` +
-    `  <noscript><link rel="stylesheet" href="styles.min.css?v=${cssVer}"></noscript>`;
-  if (/assets\/async-css\.js/.test(html) || /media="print"[^>]*styles\.min\.css/.test(html) || /styles\.min\.css\?v=[^"]+"[^>]*media="print"/.test(html)) {
+    `  <noscript><link rel="stylesheet" href="${cssName}?v=${cssVer}"></noscript>`;
+  if (/assets\/async-css\.js/.test(html) || /media="print"[^>]*styles(?:\.home)?\.min\.css/.test(html) || /styles(?:\.home)?\.min\.css\?v=[^"]+"[^>]*media="print"/.test(html)) {
     html = html.replace(
-      /<link[^>]*styles\.min\.css\?v=[^"]+"[^>]*(?:media="print"[^>]*)?>\s*(?:<script(?:\s[^>]*)?>[\s\S]*?<\/script>\s*)?(?:<script src="assets\/async-css\.js"><\/script>\s*)?(?:<noscript>\s*<link[^>]*styles\.min\.css[^>]*>\s*<\/noscript>)?/,
+      /<link[^>]*styles(?:\.home)?\.min\.css\?v=[^"]+"[^>]*(?:media="print"[^>]*)?>\s*(?:<script(?:\s[^>]*)?>[\s\S]*?<\/script>\s*)?(?:<script src="assets\/async-css\.js"><\/script>\s*)?(?:<noscript>\s*<link[^>]*styles(?:\.home)?\.min\.css[^>]*>\s*<\/noscript>)?/,
       asyncBlock
     );
   } else {
     html = html.replace(
-      /<link rel="stylesheet" href="\/?styles\.min\.css\?v=[^"]+"\s*\/?>/,
+      /<link rel="stylesheet" href="\/?styles(?:\.home)?\.min\.css\?v=[^"]+"\s*\/?>/,
       asyncBlock
     );
   }
