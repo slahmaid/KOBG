@@ -1,3 +1,8 @@
+## 2026-12-11 — Homepage critical CSS (LCP render-delay)
+- Inlined `assets/critical-home.css` into `index.html` via `build-min.js`
+- Full `styles.min.css` loads async on home only (`media=print` + `assets/async-css.js` + noscript; CSP-safe, no inline handlers)
+- Lab (390×844, Slow 4G, CPU 4×): LCP ~4509 ms → **~2805 ms**; render-delay ~2.6 s → ~1.0 s; LCP still hero poster AVIF
+
 # Changes — Best practices / SEO audit / TBT (1 Dec 2026)
 
 Edited files:
