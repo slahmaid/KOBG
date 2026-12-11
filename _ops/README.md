@@ -172,7 +172,7 @@ Also:
 - **Logos and badge SVGs** were optimised with SVGO at integer precision (`svgo --precision 0`): visually identical, 6× smaller. Run it again on a replaced SVG.
 - **Homepage video** (`hero-loop.webm/.mp4`) is in `<source data-src>`: `script.js` sets the real `src` only after the page's `load` event (not at all with reduced motion or data saver; the poster stays). Keep `data-src` if you change the video, or it downloads during the first paint again.
 - **Meta Pixel:** `assets/meta-pixel.js` is loaded at the end of `<body>`, just before `search-index.js`/`script.js` (it must stay **before** `script.js`, which calls `fbq` for Purchase on `merci`). It fetches Facebook's `fbevents.js` only at the visitor's **first interaction** (touch, scroll, click, key, mouse move) or at once when a conversion is sent (Purchase, AddToCart, InitiateCheckout, CompleteRegistration, Lead, Contact…); events fired earlier (PageView, ViewContent) are queued and sent then. Loading it during the first paint cost ~100–200 ms of Total Blocking Time on phones, and Meta's config script then tried to reach outside servers the CSP blocks, which logged console errors and lowered Lighthouse « Best practices » to 92–93. Visitors who leave without touching the page are not counted in PageView.
-- **Page scripts stay plain `<script src>` at the end of `<body>`** (no `defer`): tested, `defer` made the first paint slightly earlier in Lighthouse but merged `script.js` and its start-up layout into one long task (Total Blocking Time 10–50 ms instead of 0).
+- **Page scripts stay plain `<script src>` at the end of `<body>`** (no `defer`; exception: `/catalog`, whose grid is pre-rendered by `build-catalog-html.js`, so its scripts are `defer`): tested, `defer` made the first paint slightly earlier in Lighthouse but merged `script.js` and its start-up layout into one long task (Total Blocking Time 10–50 ms instead of 0).
 - **JSON-LD:** one `<script type="application/ld+json">` per entity (each with its own `@context` and `@type`), not one `@graph` block: some SEO checkers (e.g. freetestnet.com) see no structured data in a `@graph`. Google reads both.
 - **hreflang:** every indexable page has `<link rel="alternate" hreflang="fr-MA">` and `hreflang="x-default"`, both pointing to its canonical address. Copy them to a new page with its canonical.
 - **Every `<img>` has a non-empty `alt`.** Decorative ones (menu tiles, logo marks, gallery thumbnails inside labelled buttons) also have `aria-hidden="true"`, so screen readers still skip them as before. SEO checkers count `alt=""` as missing.
@@ -222,3 +222,12 @@ Tout l'espacement entre blocs passe par quelques variables ; ne pas remettre de 
 - `--pad-card`, `--pad-head` et `--pad-inner` : padding intérieur des cartes de contenu, des en-têtes de section et des cartes imbriquées.
 
 `--g` est redéfini dans le `:root` mobile, et les trois variables `--space-*` y sont redéclarées pour qu'elles suivent.
+
+## Audit fixes (Dec 2026) — build scripts
+
+See `_ops/CHANGES-audit-2026-12.md`. New scripts:
+- `css-groups.js` (used by `build-min.js`): one purged stylesheet per template, `styles.<group>.min.css`; edit only `styles.css`.
+- `build-catalog-html.js [--check]`: pre-renders the /catalog grid into `catalog.html`; run after `build-catalog-data.js`.
+- `make-card-sizes.js`: `-s` (360×450) and `-xs` (160×200) AVIF/JPG per product photo in `assets/p/` (needs `sharp`).
+- `build-sitemap-lastmod.js [--check]`: sitemap lastmod from git commit dates.
+- Cloudflare in front of GitHub Pages (cache, Brotli, HTTP/3, security headers, TLS): `docs/cloudflare-setup.md`.

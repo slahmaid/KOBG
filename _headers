@@ -5,7 +5,7 @@
   X-Frame-Options: DENY
   Content-Security-Policy: frame-ancestors 'none'
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Cross-Origin-Opener-Policy: same-origin
 
@@ -29,6 +29,10 @@
   Cache-Control: public, max-age=604800
 
 # pages link these with ?v=<content hash> (_ops/build-min.js), so a new build always has a new address
+# (also the per-template stylesheets and assets/*.js; see docs/cloudflare-setup.md for the same rules on Cloudflare)
+/styles.*.min.css
+  Cache-Control: public, max-age=31536000, immutable
+
 /styles.min.css
   Cache-Control: public, max-age=31536000, immutable
 
