@@ -3,7 +3,8 @@
  * Smaller copies of the product card photos (assets/p/<name>.jpg, 720x900), audit L7:
  *   <name>-s.jpg / -s.avif    360x450  card grids and carousels on 1x screens / small cards (srcset 360w, with -m 640w and the 720w original)
  *   <name>-xs.jpg / -xs.avif  160x200  thumbnails built by script.js (cart, upsell, search suggestions, "autres coloris")
- * Made only when missing or older than the JPEG. Also gives the /catalog tile assets/cat/protecteur.jpg its AVIF twin.
+ * Made only when missing or older than the JPEG. Also makes 640 px AVIF copies of the gallery photos
+ * (assets/p/g/<name>-m.avif) for the /catalog order sheet carousel. Also gives the /catalog tile assets/cat/protecteur.jpg its AVIF twin.
  * Run after adding or replacing a product photo, with sharp installed outside the site (like optimize-images.js):
  *   NODE_PATH=../kobg-tools/node_modules node _ops/make-card-sizes.js
  */
@@ -27,6 +28,18 @@ const newer = (out, src) => fs.existsSync(out) && fs.statSync(out).mtimeMs >= fs
       const base = path.join(DIR, f.replace(/\.jpg$/, suf));
       if (!newer(base + '.jpg', src)) { await sharp(src).resize(w, h, { fit: 'cover' }).jpeg(JPEG).toFile(base + '.jpg'); made++; }
       if (!newer(base + '.avif', src)) { await sharp(src).resize(w, h, { fit: 'cover' }).avif(AVIF).toFile(base + '.avif'); made++; }
+    }
+  }
+  // /catalog order sheet carousel: 640 px AVIF copies of the gallery photos it shows (assets/p/g/<name>-m.avif)
+  const GDIR = path.join(ROOT, 'assets/p/g');
+  const DATA = path.join(ROOT, 'assets/catalog-data.js');
+  if (fs.existsSync(GDIR) && fs.existsSync(DATA)) {
+    const used = new Set([...fs.readFileSync(DATA, 'utf8').matchAll(/"(assets\/p\/g\/[^"]+\.jpg)"/g)].map((m) => path.basename(m[1])));
+    for (const f of fs.readdirSync(GDIR).filter((f) => used.has(f))) {
+      const src = path.join(GDIR, f);
+      const out = path.join(GDIR, f.replace(/\.jpg$/, '-m.avif'));
+      const meta = await sharp(src).metadata();
+      if (meta.width > 640 && !newer(out, src)) { await sharp(src).resize(640, 640, { fit: 'inside', withoutEnlargement: true }).avif({ ...AVIF, quality: 58 }).toFile(out); made++; }
     }
   }
   const tile = path.join(ROOT, 'assets/cat/protecteur.jpg');

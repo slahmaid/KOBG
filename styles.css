@@ -6194,3 +6194,31 @@ body.page-catalog::after {
 .page-catalog .cg-sheet a.gw-dm { color: #fff; text-decoration: none; }
 .page-catalog .cg-sheet .gw-fine a { color: #bdb8b0; }
 .page-catalog .cg-sheet a:hover { color: #fff; }
+
+/* ---------- /catalog: smooth browsing & order sheet (Dec 2026) ---------- */
+/* the fixed background gradient repaints on every scroll frame on iOS: let it scroll with the page */
+body.page-catalog { background-attachment: scroll; }
+/* category tiles: pressed feedback + the tile of the section on screen */
+.page-catalog .cg-tile { -webkit-tap-highlight-color: transparent; transition: transform .18s var(--ease); }
+.page-catalog .cg-tile:active { transform: scale(.985); }
+.page-catalog .cg-tile.is-active { outline: 2px solid var(--cg-red); outline-offset: -2px; }
+.page-catalog .cg-group-h[tabindex="-1"]:focus { outline: none; }
+/* tap targets: at least 44 px */
+.page-catalog .cg-link { min-height: 44px; }
+.page-catalog .cg-car-arrow { width: 44px; height: 44px; }
+.page-catalog .cg-dot { width: 32px; height: 44px; }
+.page-catalog .cg-more a { display: inline-block; padding: 12px 0; margin: -12px 0; }
+.page-catalog .cg-form .cod-legal a, .page-catalog .cg-form .acct-note a { display: inline-block; padding: 14px 0; margin: -14px 0; }
+/* pressed feedback on touch */
+.page-catalog .cg-media:active .cg-pic img { transform: scale(.985); }
+.page-catalog .cg-link:active { opacity: .7; }
+.page-catalog .cg-sh-btn:active, .page-catalog .cg-car-arrow:active, .page-catalog .cg-qty-btn:active { background: rgba(255,255,255,.14); }
+.page-catalog .cg-size-btn:active span { box-shadow: inset 0 0 0 1px #fff; }
+.page-catalog .cg-sw:active { transform: scale(.9); }
+.page-catalog .cg-ghost:active { background: rgba(255,255,255,.1); }
+/* swiping the sheet down: the content must not scroll or select while the sheet follows the finger */
+.page-catalog .cg-sheet.is-drag .cg-sh-body { overflow: hidden; }
+/* on-screen keyboard: the sheet stays within the visible part of the screen (catalog.js sets --cg-kb / --cg-vvh) */
+.page-catalog .cg-sheet.kb-open { bottom: var(--cg-kb, 0px); }
+.page-catalog .cg-sheet.kb-open .cg-panel { max-height: var(--cg-vvh, 94dvh); }
+.page-catalog .cg-sheet input, .page-catalog .cg-sheet select, .page-catalog .cg-sheet textarea { scroll-margin-block: 24px; }

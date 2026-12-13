@@ -39,3 +39,13 @@ The earlier `/catalogue` page, `assets/catalogue.js` and `_ops/CHANGES-catalogue
 
 ## 2026-12-05: 5 product cards per row on desktop
 - `/catalog` product grid: 2 columns on phones, 3 from 700px, 4 from 900px, 5 from 1100px (so 1280 and 1440). The main column widens to 1520px with 48–56px side padding so the five cards stay a comfortable size. Titles, prices and the Commander button are scaled to that card width. The bento grows only a little (860–880px) and stays centred above the wider grid.
+
+## 2026-12-13: smoother browsing and order sheet on phones
+- Scrolling: the dark background gradient is no longer `background-attachment: fixed` (it repainted on every scroll frame on iOS).
+- Images: the first row of product cards loads eagerly (the rest stay lazy); the category tiles are explicitly eager with `fetchpriority=high`. The order-sheet photo carousel uses new 640 px AVIF copies (`assets/p/g/<name>-m.avif`, made by `_ops/make-card-sizes.js`, flagged `gm` in `assets/catalog-data.js`) below 900 px, about 1/3 of the bytes of the 1000 px photos.
+- Category tiles: handled by `catalog.js` — smooth scroll landing 12 px under the sticky header (instant with reduced motion), hash kept in history, focus moves to the section title, and the tile of the section on screen is marked (`is-active`, `aria-current`).
+- Order sheet: opening adds a history entry, so the phone back button / back swipe closes the sheet instead of leaving the page (ignored while an order is being sent); X, backdrop, Esc, swipe and "Retour au catalogue" drop that entry again. The page behind is locked with the iOS-safe `position: fixed` technique and the scroll position is restored on close. Swipe down to close now also works from the sheet content when it is scrolled to the top (touch events, follows the finger, flick closes). `aria-modal="true"` on the dialog.
+- On-screen keyboard: `visualViewport` keeps the sheet within the visible area and scrolls the focused field into view.
+- Phone field (catalog form only, the shared rules in `script.js` are unchanged): `+212 06…`, `00212…`, `6…`/`7…` without the 0, Arabic-Indic digits, dots, slashes and invisible spaces are rewritten to `06…`/`07…` before validation. Enter in Nom / Ville moves to the next field instead of submitting.
+- Tap targets of at least 44 px (card titles, carousel arrows and dots, "Voir la fiche produit", legal and account links) and pressed feedback on touch.
+- Unchanged: design, French copy, product data, layout, noindex, the order request and the Meta Pixel events (ViewCategory, ViewContent, CustomizeProduct, AddToCart, InitiateCheckout, Purchase).

@@ -87,6 +87,14 @@
     return '<picture><source type="image/avif" srcset="' + set('avif') + '" sizes="' + CARD_SIZES + '">' +
       '<img src="' + esc(v.img) + '" srcset="' + set('jpg') + '" sizes="' + CARD_SIZES + '" alt="' + esc(alt) + '" ' + (attrs || '') + ' decoding="async" draggable="false"></picture>';
   };
+  // sheet carousel photos: 640 px AVIF on phones / tablets (sheet = screen width), the 1000 px AVIF from 900 px
+  var sheetPicture = function (v, src, alt, attrs) {
+    var d = INFO[v.id];
+    if (!(d && d.gm) || !/\.jpg$/.test(src)) return picture(src, alt, attrs);
+    return '<picture><source type="image/avif" media="(max-width: 899px)" srcset="' + esc(src.replace(/\.jpg$/, '-m.avif')) + '">' +
+      '<source type="image/avif" srcset="' + esc(src.replace(/\.jpg$/, '.avif')) + '">' +
+      '<img src="' + esc(src) + '" alt="' + esc(alt) + '" ' + (attrs || '') + ' decoding="async" draggable="false"></picture>';
+  };
   var gallery = function (v) {
     var d = INFO[v.id];
     var g = d && d.g && d.g.length ? d.g.slice() : [];
@@ -95,7 +103,7 @@
   };
 
   // ---------- grid ----------
-  var html = '', counts = {}, num = 0;
+  var html = '', counts = {}, num = 0, ci = 0;   // ci: card index, the first row loads eagerly
   CATS.forEach(function (c) {
     var list = variants.filter(function (v) { return v.m.cat.id === c.id; });
     if (!list.length) return;
@@ -111,7 +119,7 @@
       list.map(function (v) {
         return '<article class="cg-card cg-reveal" id="cg-' + esc(v.id) + '" data-vid="' + esc(v.id) + '">' +
           '<button type="button" class="cg-media" data-open tabindex="-1" aria-hidden="true"><span class="cg-pic">' +
-            cardPicture(v, v.name + ' ' + v.colour, 'width="720" height="900" loading="lazy"') + '</span></button>' +
+            cardPicture(v, v.name + ' ' + v.colour, 'width="720" height="900" loading="' + (ci++ < 2 ? 'eager' : 'lazy') + '"') + '</span></button>' +
           '<div class="cg-body">' +
             '<h3 class="cg-name"><button type="button" class="cg-link" data-open aria-haspopup="dialog">' + esc(v.short) +
               '<span class="cg-name-c">' + esc(v.colour) + '</span></button></h3>' +
@@ -145,6 +153,54 @@
       io.observe(el);
     });
   }
+  // category tiles: smooth scroll to the section, landing just under the sticky header; the tile of the section on
+  // screen is marked (aria-current). Handled here, so it works the same before / without the site's Lenis helper.
+  (function () {
+    var tiles = [].slice.call(document.querySelectorAll('.cg-tile[href^="#"]'));
+    if (!tiles.length) return;
+    var head = document.querySelector('.cg-head');
+    var groups = tiles.map(function (t) { return document.getElementById(t.getAttribute('href').slice(1)); });
+    var setActive = function (id) {
+      tiles.forEach(function (t) {
+        var on = !!id && t.getAttribute('href') === '#' + id;
+        t.classList.toggle('is-active', on);
+        if (on) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current');
+      });
+    };
+    var lockUntil = 0;
+    tiles.forEach(function (t, i) {
+      t.addEventListener('click', function (e) {
+        var sec = groups[i];
+        if (!sec || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        var hh = head ? head.getBoundingClientRect().height : 0;
+        var y = Math.max(0, Math.round(window.scrollY + sec.getBoundingClientRect().top - hh - 12));
+        if (location.hash !== t.getAttribute('href')) { try { history.pushState(history.state, '', t.getAttribute('href')); } catch (err) { /* ignore */ } }
+        lockUntil = Date.now() + 1200;
+        setActive(sec.id);
+        if (window.kobgLenis && window.kobgLenis.scrollTo && !reduce) window.kobgLenis.scrollTo(y, { duration: 1 });
+        else window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+        // keyboard / screen reader users carry on from the section title
+        var h2 = sec.querySelector('.cg-group-h');
+        if (h2) { h2.setAttribute('tabindex', '-1'); try { h2.focus({ preventScroll: true }); } catch (err) { /* ignore */ } }
+      });
+    });
+    var tick = 0;
+    var spy = function () {
+      tick = 0;
+      if (Date.now() < lockUntil) return;
+      var hh = (head ? head.getBoundingClientRect().height : 0) + 40;
+      var cur = null;
+      groups.forEach(function (g) { if (g && g.getBoundingClientRect().top <= hh) cur = g.id; });
+      // last section: short, may never reach the top line; mark it at the bottom of the page
+      var last = groups[groups.length - 1];
+      if (last && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = last.id;
+      setActive(cur);
+    };
+    window.addEventListener('scroll', function () { if (!tick) tick = requestAnimationFrame(spy); }, { passive: true });
+    spy();
+  })();
+
   document.addEventListener('DOMContentLoaded', function () {
     pxCustom('ViewCategory', { content_name: 'Catalog', content_category: 'Catalog', content_type: 'product' });
   });
@@ -169,6 +225,24 @@
   var body = $('cgBody'), s1 = $('cgStep1'), s2 = $('cgStep2'), s3 = $('cgStep3');
   var seenVC = {}, seenATC = {}, seenIC = {};
   var lastFocus = null, closing = 0;
+  var pushed = false;          // a history entry was added for the open sheet (back button closes it)
+  var locked = false, lockY = 0;
+  // iOS Safari ignores overflow:hidden on the page behind a modal: fix the body in place and restore the scroll after
+  function lockScroll() {
+    if (locked) return;
+    locked = true;
+    lockY = window.scrollY || window.pageYOffset || 0;
+    var b = document.body.style;
+    b.position = 'fixed'; b.top = -lockY + 'px'; b.left = '0'; b.right = '0'; b.width = '100%';
+  }
+  function unlockScroll() {
+    if (!locked) return;
+    locked = false;
+    var b = document.body.style;
+    b.position = ''; b.top = ''; b.left = ''; b.right = ''; b.width = '';
+    window.scrollTo(0, lockY);
+  }
+  var sending = function () { var sub = dlg.querySelector('.cod-submit'); return !!(sub && sub.classList.contains('is-loading')); };
 
   var item = function () {
     var v = st.v;
@@ -193,7 +267,7 @@
     var top = body.scrollTop;
     var slides = gal.list.map(function (src, i) {
       return '<li class="cg-car-slide" id="cgSlide' + i + '" role="group" aria-roledescription="photo" aria-label="Photo ' + (i + 1) + ' sur ' + gal.list.length + '">' +
-        picture(src, v.name + ' ' + v.colour + ' — photo ' + (i + 1), 'width="1000" height="1000"' + (i ? ' loading="lazy"' : ' fetchpriority="high"')) + '</li>';
+        sheetPicture(v, src, v.name + ' ' + v.colour + ' — photo ' + (i + 1), 'width="1000" height="1000"' + (i ? ' loading="lazy"' : ' fetchpriority="high"')) + '</li>';
     }).join('');
     var multi = gal.list.length > 1;
     var sw = m.variants.length > 1 ? '<div class="cg-opt"><p class="cg-opt-h">Couleur <strong>' + esc(v.colour) + '</strong></p><div class="cg-sws" role="group" aria-label="Couleur">' +
@@ -406,7 +480,12 @@
     dlg.classList.remove('is-out');
     if (!dlg.open) dlg.showModal();
     setStep(1);
+    lockScroll();
     document.documentElement.classList.add('sheet-open');
+    if (!pushed) {
+      try { history.pushState({ cgSheet: 1 }, ''); pushed = true; } catch (err) { pushed = false; }
+    }
+    kbSync();
     if (window.kobgLenis && window.kobgLenis.stop) window.kobgLenis.stop();
     $('cgClose').focus({ preventScroll: true });
     requestAnimationFrame(function () { requestAnimationFrame(function () { dlg.classList.add('is-in'); }); });
@@ -414,22 +493,38 @@
   }
   function close() {
     if (!dlg.open || closing) return;
-    var sub = dlg.querySelector('.cod-submit');
-    if (sub && sub.classList.contains('is-loading')) return;     // an order is being sent
+    if (sending()) return;                                        // an order is being sent
     dlg.classList.remove('is-in'); dlg.classList.add('is-out');
     panel.style.transform = '';
     closing = setTimeout(function () { dlg.close(); }, reduce ? 0 : 300);
   }
+  // closed with the X, the backdrop, Esc, a swipe or "Retour au catalogue": drop the history entry added on open
+  function dismiss() {
+    if (!dlg.open || closing || sending()) return;
+    close();
+    if (pushed) { pushed = false; history.back(); }
+  }
   var panel = dlg.querySelector('.cg-panel');
-  $('cgClose').addEventListener('click', close);
-  $('cgDoneClose').addEventListener('click', close);
+  $('cgClose').addEventListener('click', dismiss);
+  $('cgDoneClose').addEventListener('click', dismiss);
   $('cgBack').addEventListener('click', function () { setStep(1); var c = $('cgContinue'); if (c) c.focus({ preventScroll: true }); });
-  dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
-  dlg.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dismiss(); });
+  dlg.addEventListener('cancel', function (e) { e.preventDefault(); dismiss(); });
+  // phone back button / back swipe: close the sheet (or stay, while an order is being sent) instead of leaving the page
+  window.addEventListener('popstate', function () {
+    if (!pushed) return;
+    pushed = false;
+    if (!dlg.open) return;
+    if (sending()) { try { history.pushState({ cgSheet: 1 }, ''); pushed = true; } catch (err) { /* ignore */ } return; }
+    close();
+  });
   dlg.addEventListener('close', function () {
     clearTimeout(closing); closing = 0;
-    dlg.classList.remove('is-in', 'is-out');
+    dlg.classList.remove('is-in', 'is-out', 'is-drag');
+    panel.style.transform = '';
     document.documentElement.classList.remove('sheet-open');
+    unlockScroll();
+    kbReset();
     if (window.kobgLenis && window.kobgLenis.start) window.kobgLenis.start();
     if (st.done) reset();
     if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
@@ -444,26 +539,104 @@
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
-  // drag the handle down to close (touch)
+  // swipe down to close (touch / pen): from the handle / header, or from the content when it is scrolled to the top.
+  // The sheet follows the finger; a drag past 110 px (or a quick flick) closes it, otherwise it springs back.
   (function () {
-    var head = dlg.querySelector('.cg-sh-head'), y0 = null, dy = 0;
-    head.addEventListener('pointerdown', function (e) {
-      if (e.pointerType === 'mouse' || e.target.closest('button')) return;
-      y0 = e.clientY; dy = 0; panel.style.transition = 'none';
-      head.setPointerCapture(e.pointerId);
-    });
-    head.addEventListener('pointermove', function (e) {
-      if (y0 == null) return;
-      dy = Math.max(0, e.clientY - y0);
-      panel.style.transform = 'translateY(' + dy + 'px)';
-    });
-    var end = function () {
-      if (y0 == null) return;
-      y0 = null; panel.style.transition = '';
-      if (dy > 110) close(); else panel.style.transform = '';
+    var head = dlg.querySelector('.cg-sh-head');
+    var y0 = null, x0 = 0, dy = 0, t0 = 0, active = false, decided = false, fromBody = false, pid = null;
+    var start = function (e, isBody) {
+      if (e.pointerType === 'mouse' || (e.target.closest('button') && !isBody)) return;
+      // content: a drag that starts in a field is never a close gesture
+      if (isBody && (body.scrollTop > 0 || e.target.closest('input, textarea, select'))) return;
+      y0 = e.clientY; x0 = e.clientX; dy = 0; t0 = Date.now(); active = false; decided = !isBody; fromBody = isBody; pid = e.pointerId;
+      if (!isBody) { panel.style.transition = 'none'; try { head.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } }
     };
+    var move = function (e) {
+      if (y0 == null || e.pointerId !== pid) return;
+      var d = e.clientY - y0, dx = e.clientX - x0;
+      if (!decided) {                                   // content: only a clearly vertical downward drag becomes a swipe
+        if (Math.abs(d) < 8 && Math.abs(dx) < 8) return;
+        if (d > 0 && d > Math.abs(dx) * 1.2 && body.scrollTop <= 0) { decided = true; active = true; panel.style.transition = 'none'; dlg.classList.add('is-drag'); }
+        else { y0 = null; return; }
+      }
+      dy = Math.max(0, d);
+      panel.style.transform = dy ? 'translateY(' + dy + 'px)' : '';
+      if (fromBody && e.cancelable) e.preventDefault();   // no scroll / pull while the sheet follows the finger
+    };
+    var end = function (e) {
+      if (y0 == null || (e && e.pointerId !== pid)) return;
+      var dt = Math.max(1, Date.now() - t0);
+      y0 = null; panel.style.transition = ''; dlg.classList.remove('is-drag');
+      var flick = dy > 40 && dy / dt > 0.6;
+      if ((dy > 110 || flick) && (!fromBody || active)) dismiss(); else panel.style.transform = '';
+    };
+    head.addEventListener('pointerdown', function (e) { start(e, false); });
+    head.addEventListener('pointermove', move);
     head.addEventListener('pointerup', end);
     head.addEventListener('pointercancel', end);
+    // content: touch events, not pointer events (the browser cancels pointer events as soon as it starts scrolling)
+    var pt = function (e, t) { var f = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e; return { pointerType: 'touch', pointerId: 1, clientX: f.clientX, clientY: f.clientY, target: e.target, cancelable: e.cancelable && t === 'move', preventDefault: function () { e.preventDefault(); } }; };
+    body.addEventListener('touchstart', function (e) { if (e.touches.length === 1) start(pt(e), true); else y0 = null; }, { passive: true });
+    body.addEventListener('touchmove', function (e) { move(pt(e, 'move')); }, { passive: false });
+    body.addEventListener('touchend', function (e) { end(pt(e)); });
+    body.addEventListener('touchcancel', function () { if (y0 != null && fromBody) { y0 = null; panel.style.transition = ''; panel.style.transform = ''; dlg.classList.remove('is-drag'); } });
+  })();
+
+  // on-screen keyboard (iOS, Android): keep the sheet inside the visible part of the screen and the focused field in view
+  var vv = window.visualViewport;
+  function kbSync() {
+    if (!vv || !dlg.open) return;
+    var kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    if (kb > 80) { dlg.style.setProperty('--cg-kb', kb + 'px'); dlg.style.setProperty('--cg-vvh', Math.round(vv.height) + 'px'); dlg.classList.add('kb-open'); }
+    else kbReset();
+    kbReveal();
+  }
+  function kbReset() {
+    dlg.style.removeProperty('--cg-kb'); dlg.style.removeProperty('--cg-vvh'); dlg.classList.remove('kb-open');
+  }
+  function kbReveal() {
+    var el = document.activeElement;
+    if (!el || !dlg.contains(el) || !/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) || el.type === 'radio' || el.type === 'checkbox') return;
+    var r = el.getBoundingClientRect(), br = body.getBoundingClientRect();
+    if (r.bottom > br.bottom - 12 || r.top < br.top + 12) {
+      try { el.scrollIntoView({ block: 'center', behavior: 'auto' }); } catch (err) { el.scrollIntoView(false); }
+    }
+  }
+  if (vv) {
+    vv.addEventListener('resize', kbSync);
+    vv.addEventListener('scroll', kbSync);
+  }
+  dlg.addEventListener('focusin', function (e) {
+    if (!/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+    setTimeout(kbReveal, 350);            // after the keyboard animation
+  });
+
+  // phone numbers: accept what Moroccan shoppers type (+212 06…, 6… without the 0, Arabic-Indic digits, dots, slashes,
+  // invisible spaces) by rewriting the field to 06… / 07… before the order form (script.js) validates it. Only rewritten
+  // when the result is a valid mobile number, so anything else still gets the form's own error message.
+  (function () {
+    var form = $('cgForm'), tel = $('codTel');
+    if (!form || !tel) return;
+    var fix = function () {
+      var raw = tel.value;
+      var v = raw.replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); })
+        .replace(/[\u06F0-\u06F9]/g, function (c) { return String(c.charCodeAt(0) - 0x06F0); })
+        .replace(/[\s\u200B-\u200F\u202A-\u202E\u2060.\-\/()]/g, '');
+      var m = /^(?:(?:\+|00)?212|0)?0?([67]\d{8})$/.exec(v);
+      if (!m) return;
+      var local = '0' + m[1];
+      if (raw !== local && /^(?:(?:\+|00)?212|0)[67]\d{8}$/.test(local)) tel.value = local;
+    };
+    tel.addEventListener('blur', fix, true);
+    tel.addEventListener('change', fix, true);
+    form.addEventListener('submit', fix, true);
+    // Enter in a field: go to the next one instead of sending the order by accident
+    form.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || !e.target.matches('input:not([type=submit])')) return;
+      var order = ['codNom', 'codVille', 'codTel'].map($);
+      var i = order.indexOf(e.target);
+      if (i > -1 && i < order.length - 1) { e.preventDefault(); order[i + 1].focus(); }
+    });
   })();
 
   // bridge for script.js (it owns the order form: validation, order number, send, Purchase)
