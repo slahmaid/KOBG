@@ -1,0 +1,43 @@
+/* KOBG — carte de demande des notifications web (OneSignal). Chargée uniquement quand l'App ID est configuré. */
+.kobg-push {
+  position: fixed; z-index: 36;
+  right: calc(var(--g, 10px) * 2 + env(safe-area-inset-right, 0px));
+  /* au-dessus du bouton WhatsApp (56 px) */
+  bottom: calc(var(--g, 10px) * 2 + 56px + 14px + env(safe-area-inset-bottom, 0px));
+  width: min(360px, calc(100vw - 4 * var(--g, 10px)));
+  padding: 18px 18px 16px;
+  border-radius: var(--r, 18px);
+  background: var(--black, #000); color: var(--white, #fff);
+  font-family: var(--font, "Archivo", "Arial Narrow", Arial, sans-serif);
+  box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .55);
+  opacity: 0; transform: translateY(14px); visibility: hidden;
+  transition: opacity .35s var(--ease, ease), transform .35s var(--ease, ease), visibility 0s .35s, bottom .3s ease;
+}
+.kobg-push.is-on { opacity: 1; transform: none; visibility: visible; transition: opacity .35s var(--ease, ease), transform .35s var(--ease, ease), visibility 0s, bottom .3s ease; }
+.kobg-push-head { display: flex; align-items: center; gap: 10px; padding-right: 32px; }
+.kobg-push-ico { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--accent, #d0202a); color: #fff; }
+.kobg-push-ico svg { width: 18px; height: 18px; }
+.kobg-push-title { font-size: 15px; font-weight: 800; letter-spacing: .01em; line-height: 1.2; text-transform: uppercase; font-variation-settings: "wdth" 88; }
+.kobg-push-text { margin-top: 10px; font-size: 13.5px; line-height: 1.45; color: rgba(255, 255, 255, .82); }
+.kobg-push-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.kobg-push-actions button { min-height: 40px; padding: 0 16px; border-radius: 99px; font-size: 13px; font-weight: 800; letter-spacing: .02em; }
+.kobg-push-no { color: rgba(255, 255, 255, .85); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); }
+.kobg-push-no:hover { color: #fff; box-shadow: inset 0 0 0 1px #fff; }
+.kobg-push-yes { background: #fff; color: #000; }
+.kobg-push-yes:hover { background: var(--accent, #d0202a); color: #fff; }
+.kobg-push-yes[disabled] { opacity: .6; cursor: default; }
+.kobg-push-x { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; color: rgba(255, 255, 255, .7); }
+.kobg-push-x:hover { color: #fff; }
+.kobg-push-x svg { width: 16px; height: 16px; }
+.kobg-push button:focus-visible { outline: 2px solid var(--accent, #d0202a); outline-offset: 2px; }
+/* menu, panier ou autre fenêtre ouverte : la carte s'efface */
+.menu-open .kobg-push, .cart-open .kobg-push { opacity: 0; visibility: hidden; }
+@media (max-width: 860px) and (orientation: portrait), (max-width: 560px), (max-aspect-ratio: 4/5) {
+  .kobg-push {
+    left: var(--g, 8px); right: var(--g, 8px); width: auto;
+    bottom: calc(var(--g, 8px) + env(safe-area-inset-bottom, 0px));
+  }
+  /* fiche produit : au-dessus de la barre « Commander » collée en bas */
+  body:has(.pp-bar.is-on) .kobg-push { bottom: calc(var(--g, 8px) * 2 + 76px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) { .kobg-push { transition: none; } }
